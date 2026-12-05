@@ -1,6 +1,7 @@
 // src/App.jsx
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { uniDatabase } from './data/uniDatabase';
 import { quizQuestions } from './data/quizQuestions';
 import { bilkentData } from './data/bilkentData';
@@ -457,6 +458,7 @@ export default function App() {
       </div>
 
       <Footer />
+      <Analytics />
     </div>
   );
 }
