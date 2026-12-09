@@ -22,6 +22,9 @@ import {
   FaBriefcase,
   FaBullseye,
   FaBrain,
+  FaSearch,
+  FaMoon,
+  FaSun,
 } from 'react-icons/fa';
 
 export function Navbar({
@@ -33,10 +36,13 @@ export function Navbar({
   userRole,
   userClassId,
   onLogout,
+  theme,
+  onToggleTheme,
 }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mobileOpenDropdown, setMobileOpenDropdown] = useState(null);
   const [desktopDropdown, setDesktopDropdown] = useState(null);
+  const [mobileSearch, setMobileSearch] = useState('');
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
   const [email, setEmail] = useState('');
@@ -46,7 +52,10 @@ export function Navbar({
 
   const [className, setClassName] = useState('');
   const navRef = useRef(null);
+  const modalRef = useRef(null);
   const closeTimer = useRef(null);
+
+  const ThemeIcon = theme === 'dark' ? FaSun : FaMoon;
 
   // Fareyle üzerine gelince menüyü aç; menüye geçişteki küçük boşluklar
   // yüzünden kapanmasın diye kapatma işlemi kısa bir gecikmeyle yapılır.
@@ -94,10 +103,43 @@ export function Navbar({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Erişilebilirlik: Escape ile çekmece/modal kapansın.
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setShowLoginModal(false);
+        setIsMobileMenuOpen(false);
+        setMobileOpenDropdown(null);
+        setDesktopDropdown(null);
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Çekmece veya modal açıkken arka plan kaydırmasını kilitle.
+  useEffect(() => {
+    const locked = isMobileMenuOpen || showLoginModal;
+    const prev = document.body.style.overflow;
+    if (locked) document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMobileMenuOpen, showLoginModal]);
+
+  // Modal açıldığında ilk alana odaklan (focus trap başlangıcı).
+  useEffect(() => {
+    if (showLoginModal) {
+      const first = modalRef.current?.querySelector('input, button');
+      first?.focus();
+    }
+  }, [showLoginModal, isRegister]);
+
   const closeAll = () => {
     setIsMobileMenuOpen(false);
     setMobileOpenDropdown(null);
     setDesktopDropdown(null);
+    setMobileSearch('');
   };
 
   const handleTeacherPanelClick = () => {
@@ -231,224 +273,302 @@ export function Navbar({
 
   const renderIcon = (Icon) => (Icon ? <Icon style={{ fontSize: '16px' }} /> : null);
 
+  // Çekmecedeki arama kutusu menü öğelerini filtreler.
+  const searchQuery = mobileSearch.trim().toLocaleLowerCase('tr');
+  const visibleMenu = searchQuery
+    ? menuConfig.filter(
+        (item) =>
+          item.label.toLocaleLowerCase('tr').includes(searchQuery) ||
+          (item.subItems || []).some((sub) =>
+            sub.label.toLocaleLowerCase('tr').includes(searchQuery)
+          )
+      )
+    : menuConfig;
+
   return (
     <>
-      <nav className="nav" ref={navRef}>
-        <button className="nav-brand" onClick={() => setActiveTab('anasayfa')}>
-          <img src="/Logo.png" alt="eğitimince.com" />
-          <span className="nav-brand-name">
-            eğitimince<span className="text-accent">.com</span>
-          </span>
-        </button>
-
-        {/* Masaüstü menüsü */}
-        <div className="nav-menu">
-          {menuConfig.map((item) => {
-            if (item.isDropdown) {
-              const open = desktopDropdown === item.label;
-              return (
-                <div
-                  key={item.label}
-                  className="nav-item"
-                  onMouseEnter={() => openDropdown(item.label)}
-                  onMouseLeave={scheduleCloseDropdown}
-                >
-                  <button
-                    className={`nav-link ${isGroupActive(item) ? 'active' : ''}`}
-                    onClick={() => openDropdown(item.label)}
-                  >
-                    {renderIcon(item.icon)}
-                    {item.label}
-                    <span className={`nav-caret ${open ? 'open' : ''}`}>▾</span>
-                  </button>
-
-                  {open && (
-                    <div className="nav-dropdown">
-                      {item.subItems.map((sub) => (
-                        <button
-                          key={sub.id}
-                          className={`nav-dropdown-item ${activeTab === sub.id ? 'active' : ''}`}
-                          onClick={() => handleMenuItemClick(sub)}
-                        >
-                          {renderIcon(sub.icon)}
-                          {sub.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            }
-
-            return (
-              <button
-                key={item.id}
-                className={`nav-link ${activeTab === item.id ? 'active' : ''}`}
-                onClick={() => handleMenuItemClick(item)}
-              >
-                {renderIcon(item.icon)}
-                {item.label}
-                {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="nav-right">
-          <button
-            className="nav-link hide-mobile"
-            onClick={handleTeacherPanelClick}
-            title="Öğretmen Paneli"
-          >
-            <FaChalkboardTeacher style={{ fontSize: '16px' }} />
-            Öğretmen
+      <div className="nav-wrap" ref={navRef}>
+        <nav className="nav">
+          <button className="nav-brand" onClick={() => setActiveTab('anasayfa')}>
+            <img src="/Logo.png" alt="eğitimince.com" />
+            <span className="nav-brand-name">
+              eğitimince<span className="text-accent">.com</span>
+            </span>
           </button>
 
-          {user ? (
-            <div
-              className="nav-item"
-              onMouseEnter={() => openDropdown('__user__')}
-              onMouseLeave={scheduleCloseDropdown}
-            >
-              <button
-                className={`nav-link ${desktopDropdown === '__user__' ? 'active' : ''}`}
-                onClick={() => openDropdown('__user__')}
-              >
-                <FaUserGraduate style={{ fontSize: '16px' }} />
-                <span className="hide-mobile" style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {(user.name || user.email?.split('@')[0] || 'Kullanıcı').split(' ')[0]}
-                </span>
-                <span className={`nav-caret ${desktopDropdown === '__user__' ? 'open' : ''}`}>▾</span>
-              </button>
+          {/* Masaüstü menüsü */}
+          <div className="nav-menu">
+            {menuConfig.map((item) => {
+              if (item.isDropdown) {
+                const open = desktopDropdown === item.label;
+                return (
+                  <div
+                    key={item.label}
+                    className="nav-item"
+                    onMouseEnter={() => openDropdown(item.label)}
+                    onMouseLeave={scheduleCloseDropdown}
+                  >
+                    <button
+                      className={`nav-link ${isGroupActive(item) ? 'active' : ''}`}
+                      onClick={() => openDropdown(item.label)}
+                    >
+                      {renderIcon(item.icon)}
+                      {item.label}
+                      <span className={`nav-caret ${open ? 'open' : ''}`}>▾</span>
+                    </button>
 
-              {desktopDropdown === '__user__' && (
-                <div className="nav-dropdown right">
-                  {userItems.map((item, idx) =>
+                    {open && (
+                      <div className="nav-dropdown">
+                        {item.subItems.map((sub) => (
+                          <button
+                            key={sub.id}
+                            className={`nav-dropdown-item ${activeTab === sub.id ? 'active' : ''}`}
+                            onClick={() => handleMenuItemClick(sub)}
+                          >
+                            {renderIcon(sub.icon)}
+                            {sub.label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
+              return (
+                <button
+                  key={item.id}
+                  className={`nav-link ${activeTab === item.id ? 'active' : ''}`}
+                  onClick={() => handleMenuItemClick(item)}
+                >
+                  {renderIcon(item.icon)}
+                  {item.label}
+                  {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="nav-right">
+            <button
+              className="nav-link hide-mobile"
+              onClick={handleTeacherPanelClick}
+              title="Öğretmen Paneli"
+            >
+              <FaChalkboardTeacher style={{ fontSize: '16px' }} />
+              Öğretmen
+            </button>
+
+            {onToggleTheme && (
+              <button
+                className="theme-toggle"
+                onClick={onToggleTheme}
+                aria-label={theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
+                title={theme === 'dark' ? 'Açık tema' : 'Koyu tema'}
+              >
+                <ThemeIcon />
+              </button>
+            )}
+
+            {user ? (
+              <div
+                className="nav-item"
+                onMouseEnter={() => openDropdown('__user__')}
+                onMouseLeave={scheduleCloseDropdown}
+              >
+                <button
+                  className={`nav-link ${desktopDropdown === '__user__' ? 'active' : ''}`}
+                  onClick={() => openDropdown('__user__')}
+                >
+                  <FaUserGraduate style={{ fontSize: '16px' }} />
+                  <span className="hide-mobile" style={{ maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {(user.name || user.email?.split('@')[0] || 'Kullanıcı').split(' ')[0]}
+                  </span>
+                  <span className={`nav-caret ${desktopDropdown === '__user__' ? 'open' : ''}`}>▾</span>
+                </button>
+
+                {desktopDropdown === '__user__' && (
+                  <div className="nav-dropdown right">
+                    {userItems.map((item, idx) =>
+                      item.divider ? (
+                        <hr key={`d-${idx}`} className="nav-divider" />
+                      ) : (
+                        <button
+                          key={item.id}
+                          className={`nav-dropdown-item ${activeTab === item.id ? 'active' : ''}`}
+                          onClick={() => handleMenuItemClick(item)}
+                        >
+                          {renderIcon(item.icon)}
+                          {item.label}
+                        </button>
+                      )
+                    )}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <button className="btn btn-primary btn-sm" onClick={() => setShowLoginModal(true)}>
+                <FaSignInAlt /> <span className="hide-mobile">Giriş Yap</span>
+              </button>
+            )}
+
+            <button
+              className="nav-burger"
+              aria-label="Menü"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-menu"
+              onClick={() => {
+                setIsMobileMenuOpen(!isMobileMenuOpen);
+                setDesktopDropdown(null);
+              }}
+            >
+              {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
+            </button>
+          </div>
+        </nav>
+
+        {/* Mobil menü: tam ekran çekmece */}
+        {isMobileMenuOpen && (
+          <>
+            <div className="nav-mobile-overlay" onClick={closeAll} aria-hidden="true" />
+            <aside
+              id="mobile-menu"
+              className="nav-mobile-panel"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ana menü"
+            >
+              <div className="nav-mobile-head">
+                <span className="nav-mobile-title">Menü</span>
+                <button className="nav-mobile-close" onClick={closeAll} aria-label="Menüyü kapat">
+                  <FaTimes />
+                </button>
+              </div>
+
+              <div className="nav-mobile-search">
+                <FaSearch />
+                <input
+                  type="search"
+                  placeholder="Menüde ara..."
+                  value={mobileSearch}
+                  onChange={(e) => setMobileSearch(e.target.value)}
+                  aria-label="Menüde ara"
+                />
+              </div>
+
+              <div className="nav-mobile-body">
+                {visibleMenu.length === 0 ? (
+                  <p className="nav-mobile-empty">Eşleşen menü bulunamadı.</p>
+                ) : (
+                  visibleMenu.map((item) => {
+                    if (item.isDropdown) {
+                      const open = mobileOpenDropdown === item.label;
+                      return (
+                        <div key={item.label}>
+                          <button
+                            className={`nav-mobile-link ${isGroupActive(item) ? 'active' : ''}`}
+                            onClick={() => setMobileOpenDropdown(open ? null : item.label)}
+                            aria-expanded={open}
+                          >
+                            {renderIcon(item.icon)}
+                            <span style={{ flex: 1 }}>{item.label}</span>
+                            <span className={`nav-caret ${open ? 'open' : ''}`}>▾</span>
+                          </button>
+
+                          {open && (
+                            <div className="nav-mobile-sub">
+                              {item.subItems.map((sub) => (
+                                <button
+                                  key={sub.id}
+                                  className={`nav-mobile-link ${activeTab === sub.id ? 'active' : ''}`}
+                                  style={{ fontSize: '15px', padding: '11px 14px' }}
+                                  onClick={() => handleMenuItemClick(sub)}
+                                >
+                                  {renderIcon(sub.icon)}
+                                  {sub.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <button
+                        key={item.id}
+                        className={`nav-mobile-link ${activeTab === item.id ? 'active' : ''}`}
+                        onClick={() => handleMenuItemClick(item)}
+                      >
+                        {renderIcon(item.icon)}
+                        <span style={{ flex: 1 }}>{item.label}</span>
+                        {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
+                      </button>
+                    );
+                  })
+                )}
+
+                <hr className="nav-divider" />
+
+                {onToggleTheme && (
+                  <button className="theme-toggle-row" onClick={onToggleTheme}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+                      <ThemeIcon />
+                      {theme === 'dark' ? 'Açık Mod' : 'Koyu Mod'}
+                    </span>
+                    <span className="nav-caret">›</span>
+                  </button>
+                )}
+
+                <button className="nav-mobile-link" onClick={handleTeacherPanelClick}>
+                  <FaChalkboardTeacher style={{ fontSize: '18px' }} />
+                  Öğretmen Paneli
+                </button>
+
+                {user ? (
+                  userItems.map((item, idx) =>
                     item.divider ? (
                       <hr key={`d-${idx}`} className="nav-divider" />
                     ) : (
                       <button
                         key={item.id}
-                        className={`nav-dropdown-item ${activeTab === item.id ? 'active' : ''}`}
+                        className={`nav-mobile-link ${activeTab === item.id ? 'active' : ''}`}
                         onClick={() => handleMenuItemClick(item)}
                       >
                         {renderIcon(item.icon)}
                         {item.label}
                       </button>
                     )
-                  )}
-                </div>
-              )}
-            </div>
-          ) : (
-            <button className="btn btn-primary btn-sm" onClick={() => setShowLoginModal(true)}>
-              <FaSignInAlt /> <span className="hide-mobile">Giriş Yap</span>
-            </button>
-          )}
-
-          <button
-            className="nav-burger"
-            aria-label="Menü"
-            onClick={() => {
-              setIsMobileMenuOpen(!isMobileMenuOpen);
-              setDesktopDropdown(null);
-            }}
-          >
-            {isMobileMenuOpen ? <FaTimes /> : <FaBars />}
-          </button>
-        </div>
-      </nav>
-
-      {/* Mobil menü */}
-      {isMobileMenuOpen && (
-        <div className="nav-mobile-panel">
-          {menuConfig.map((item) => {
-            if (item.isDropdown) {
-              const open = mobileOpenDropdown === item.label;
-              return (
-                <div key={item.label}>
+                  )
+                ) : (
                   <button
-                    className={`nav-mobile-link ${isGroupActive(item) ? 'active' : ''}`}
-                    onClick={() => setMobileOpenDropdown(open ? null : item.label)}
+                    className="btn btn-primary"
+                    style={{ marginTop: '8px' }}
+                    onClick={() => {
+                      setShowLoginModal(true);
+                      closeAll();
+                    }}
                   >
-                    {renderIcon(item.icon)}
-                    <span style={{ flex: 1 }}>{item.label}</span>
-                    <span className={`nav-caret ${open ? 'open' : ''}`}>▾</span>
+                    <FaSignInAlt /> Giriş Yap
                   </button>
-
-                  {open && (
-                    <div className="nav-mobile-sub">
-                      {item.subItems.map((sub) => (
-                        <button
-                          key={sub.id}
-                          className={`nav-mobile-link ${activeTab === sub.id ? 'active' : ''}`}
-                          style={{ fontSize: '15px', padding: '11px 14px' }}
-                          onClick={() => handleMenuItemClick(sub)}
-                        >
-                          {renderIcon(sub.icon)}
-                          {sub.label}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              );
-            }
-
-            return (
-              <button
-                key={item.id}
-                className={`nav-mobile-link ${activeTab === item.id ? 'active' : ''}`}
-                onClick={() => handleMenuItemClick(item)}
-              >
-                {renderIcon(item.icon)}
-                <span style={{ flex: 1 }}>{item.label}</span>
-                {item.badge > 0 && <span className="nav-badge">{item.badge}</span>}
-              </button>
-            );
-          })}
-
-          <hr className="nav-divider" />
-
-          <button className="nav-mobile-link" onClick={handleTeacherPanelClick}>
-            <FaChalkboardTeacher style={{ fontSize: '18px' }} />
-            Öğretmen Paneli
-          </button>
-
-          {user ? (
-            userItems.map((item, idx) =>
-              item.divider ? (
-                <hr key={`d-${idx}`} className="nav-divider" />
-              ) : (
-                <button
-                  key={item.id}
-                  className={`nav-mobile-link ${activeTab === item.id ? 'active' : ''}`}
-                  onClick={() => handleMenuItemClick(item)}
-                >
-                  {renderIcon(item.icon)}
-                  {item.label}
-                </button>
-              )
-            )
-          ) : (
-            <button
-              className="btn btn-primary"
-              style={{ marginTop: '8px' }}
-              onClick={() => {
-                setShowLoginModal(true);
-                closeAll();
-              }}
-            >
-              <FaSignInAlt /> Giriş Yap
-            </button>
-          )}
-        </div>
-      )}
+                )}
+              </div>
+            </aside>
+          </>
+        )}
+      </div>
 
       {/* Giriş / Kayıt modalı */}
       {showLoginModal && (
         <div className="modal-overlay" onClick={() => setShowLoginModal(false)}>
-          <div className="modal-card login-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-card login-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={isRegister ? 'Kayıt Ol' : 'Giriş Yap'}
+            ref={modalRef}
+            onClick={(e) => e.stopPropagation()}
+          >
             <h2 style={{ textAlign: 'center', marginBottom: '22px' }}>
               {isRegister ? 'Kayıt Ol' : 'Giriş Yap'}
             </h2>

@@ -16,6 +16,7 @@ import {
   FaLightbulb,
 } from 'react-icons/fa';
 import { PageHeader } from '../components/PageHeader';
+import { FilterBar } from '../components/FilterBar';
 import { uniDatabase } from '../data/uniDatabase';
 
 export function TUMARankingsView() {
@@ -122,7 +123,7 @@ export function TUMARankingsView() {
       />
 
       {/* Filtreler */}
-      <div className="toolbar">
+      <FilterBar resultCount={filteredUniversities.length}>
         {/* Fakülte Seçimi */}
         <div className="field">
           <label className="field-label"><span className="meta-item"><FaSchool /> Fakülte / Alan Seç</span></label>
@@ -165,7 +166,7 @@ export function TUMARankingsView() {
           <span className="field-static-label">Sonuç</span>
           <span className="field-static-value">{filteredUniversities.length}</span>
         </div>
-      </div>
+      </FilterBar>
 
       {/* Tablo */}
       {filteredUniversities.length > 0 ? (
@@ -197,7 +198,7 @@ export function TUMARankingsView() {
                       <td className="text-muted">
                         {index + 1}
                       </td>
-                      <td>
+                      <td data-label="Üniversite">
                         <div className="uni-cell">
                           <span className="uni-cell-icon">
                             <uni.icon />
@@ -207,6 +208,7 @@ export function TUMARankingsView() {
                       </td>
                       {selectedFaculty !== 'ALL' && (
                         <td
+                          data-label={selectedFaculty}
                           className={`center ${hasFacultyRank ? 'td-strong' : 'text-muted'}`}
                           style={hasFacultyRank ? { color: getTUMAColor(facultyRank) } : undefined}
                         >
@@ -214,12 +216,13 @@ export function TUMARankingsView() {
                         </td>
                       )}
                       <td
+                        data-label="Genel TÜMA"
                         className={`center ${uni.tuma?.genel ? 'td-strong' : 'text-muted'}`}
                         style={uni.tuma?.genel ? { color: getTUMAColor(uni.tuma.genel) } : undefined}
                       >
                         {uni.tuma?.genel ? `#${uni.tuma.genel}` : '-'}
                       </td>
-                      <td className="center">
+                      <td data-label="Durum" className="center">
                         {hasFacultyRank ? (
                           <span className={getTUMATag(facultyRank)}>
                             {getTUMALabel(facultyRank)}

@@ -18,6 +18,7 @@ import {
   FaCheckCircle,
 } from 'react-icons/fa';
 import { PageHeader } from '../components/PageHeader';
+import { FilterBar } from '../components/FilterBar';
 import { uniDatabase } from '../data/uniDatabase';
 import { getSubjectRank, getTumaRank } from '../utils/rankHelpers';
 import { getEmploymentData } from '../utils/employmentMatcher';
@@ -222,7 +223,7 @@ export function SimulationView({
       </div>
 
       {/* Filtreleme Alanı */}
-      <div className="toolbar">
+      <FilterBar resultCount={totalCount}>
         <div className="field">
           <label className="field-label"><span className="meta-item"><FaSearch /> Bölüm / Üniversite Ara</span></label>
           <input
@@ -318,7 +319,7 @@ export function SimulationView({
           <span className="field-static-label">Sonuç</span>
           <span className="field-static-value">{totalCount}</span>
         </div>
-      </div>
+      </FilterBar>
 
       {/* İstatistik Kartları */}
       {filtered.length > 0 && (
@@ -379,7 +380,7 @@ export function SimulationView({
                   return (
                     <tr key={dept.id}>
                       <td className="center text-faint">{index + 1}</td>
-                      <td>
+                      <td data-label="Üniversite">
                         <span className="uni-cell">
                           <span className="uni-cell-icon">
                             {uni?.icon ? <uni.icon /> : <FaUniversity />}
@@ -387,22 +388,22 @@ export function SimulationView({
                           <span>{dept.uniName}</span>
                         </span>
                       </td>
-                      <td>{dept.name}</td>
-                      <td className="center">
+                      <td data-label="Bölüm Adı">{dept.name}</td>
+                      <td data-label="Tür" className="center">
                         <span className={getTypeTag(dept.type)}>{dept.type}</span>
                       </td>
-                      <td className="center td-strong text-accent">{rank}</td>
-                      <td className="center td-strong">{score}</td>
-                      <td className="center">{subjectRank ? `#${subjectRank}` : '-'}</td>
-                      <td className="center">{tumaRank ? `#${tumaRank}` : '-'}</td>
-                      <td className="center">
+                      <td data-label="Sıralama" className="center td-strong text-accent">{rank}</td>
+                      <td data-label="Puan" className="center td-strong">{score}</td>
+                      <td data-label="QS" className="center">{subjectRank ? `#${subjectRank}` : '-'}</td>
+                      <td data-label="TÜMA" className="center">{tumaRank ? `#${tumaRank}` : '-'}</td>
+                      <td data-label="İstihdam" className="center">
                         {employment?.rate ? (
                           <span className={employment.rate >= 80 ? 'tag tag-success' : employment.rate >= 60 ? 'tag tag-warn' : 'tag tag-danger'}>
                             %{employment.rate.toFixed(1)}
                           </span>
                         ) : '-'}
                       </td>
-                      <td className="center">
+                      <td data-label="İşlemler" className="center">
                         <button
                           className={`btn btn-sm ${isComp ? 'btn-primary' : 'btn-outline'}`}
                           onClick={() => toggleCompare(dept)}

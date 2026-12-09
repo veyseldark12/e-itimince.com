@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { FaBriefcase, FaChartBar, FaFrown, FaGraduationCap, FaSearch, FaSyncAlt } from 'react-icons/fa';
 import { PageHeader } from '../components/PageHeader';
+import { FilterBar } from '../components/FilterBar';
 import { bachelorEmploymentData, associateEmploymentData } from '../data/employmentData';
 
 export function EmploymentAnalysisView() {
@@ -158,7 +159,7 @@ export function EmploymentAnalysisView() {
       </div>
 
       {/* Filtreler */}
-      <div className="toolbar">
+      <FilterBar resultCount={filteredStats.length}>
         <div className="field">
           <label className="field-label"><FaSearch /> Bölüm Ara</label>
           <input
@@ -196,7 +197,7 @@ export function EmploymentAnalysisView() {
           <span className="field-static-label">Sonuç</span>
           <span className="field-static-value">{filteredStats.length}</span>
         </div>
-      </div>
+      </FilterBar>
 
       {/* Tablo */}
       {filteredStats.length > 0 ? (
@@ -216,14 +217,14 @@ export function EmploymentAnalysisView() {
                 {filteredStats.map((item, index) => (
                   <tr key={item.name}>
                     <td className="text-muted">{index + 1}</td>
-                    <td>{item.name}</td>
-                    <td>
+                    <td data-label="Bölüm">{item.name}</td>
+                    <td data-label="Tür">
                       <span className={`tag ${item.type === 'Lisans' ? 'tag-cyan' : 'tag-violet'}`}>
                         {item.type}
                       </span>
                     </td>
-                    <td className="center td-strong">%{item.rate.toFixed(1)}</td>
-                    <td className="center">
+                    <td data-label="İstihdam Oranı" className="center td-strong">%{item.rate.toFixed(1)}</td>
+                    <td data-label="Durum" className="center">
                       <span className={getRateTag(item.rate)}>
                         {getRateLabel(item.rate)}
                       </span>

@@ -30,22 +30,27 @@ export const UNI_COMPASS = {
   bogazici: { x: 8, y: 3, short: 'Boğaziçi' },
 };
 
-// Uyum testindeki yüzdelere göre kullanıcının pusuladaki ağırlıklı konumunu hesaplar.
-export const calculateUserPosition = (percentageResults) => {
+// Uyum testi sonucunda en yüksek yüzdeye sahip (en uygun) üniversitenin anahtarını verir.
+const getBestMatchKey = (percentageResults) => {
   if (!percentageResults || percentageResults.length === 0) return null;
+  const best = percentageResults.reduce(
+    (top, item) => (item.percent > (top?.percent ?? -1) ? item : top),
+    null
+  );
+  return best?.key ?? null;
+};
 
-  const totalWeight = percentageResults.reduce((sum, item) => sum + item.percent, 0);
-  if (totalWeight <= 0) return null;
-
-  const x = percentageResults.reduce(
-    (sum, item) => sum + (UNI_COMPASS[item.key]?.x ?? 0) * item.percent,
-    0
-  ) / totalWeight;
-
-  const y = percentageResults.reduce(
-    (sum, item) => sum + (UNI_COMPASS[item.key]?.y ?? 0) * item.percent,
-    0
-  ) / totalWeight;
-
-  return { x, y };
+// "SEN" noktasının pusuladaki konumu.
+//
+// Nokta, test sonucunda birinci çıkan üniversiteye demirlenir; böylece pusulada
+// "SEN" her zaman en uygun üniversiteye en yakın görünür.
+//
+// ESKİ DAVRANIŞ: Tüm üniversitelerin yüzdelere göre ağırlıklı ortalaması
+// alınıyordu. Boğaziçi gibi sağda duran bir üniversite birinci olsa bile,
+// soldaki üniversitelerin toplam ağırlığı merkezi sola çektiği için "SEN"
+// noktası Hacettepe'nin yanına düşebiliyordu.
+export const calculateUserPosition = (percentageResults) => {
+  const bestKey = getBestMatchKey(percentageResults);
+  const pos = bestKey ? UNI_COMPASS[bestKey] : null;
+  return pos ? { x: pos.x, y: pos.y } : null;
 };

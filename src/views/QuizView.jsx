@@ -57,8 +57,8 @@ export function QuizView({
               <tbody>
                 {percentageResults.map((item) => (
                   <tr key={item.key}>
-                    <td className="td-strong">{item.name}</td>
-                    <td className="center">
+                    <td data-label="Üniversite" className="td-strong">{item.name}</td>
+                    <td data-label="Uyum Oranı" className="center">
                       <span className={`tag ${item.key === result.key ? 'tag-accent' : ''}`}>
                         %{item.percent}
                       </span>

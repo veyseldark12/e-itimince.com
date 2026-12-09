@@ -15,6 +15,7 @@ import {
 } from 'react-icons/fa';
 import { getEmploymentData } from '../utils/employmentMatcher';
 import { normalizeText, getSubjectRank, getTumaRank } from '../utils/rankHelpers';
+import { FilterBar } from './FilterBar';
 
 // İstihdam verisini gösteren component
 const EmploymentBadge = ({ rate }) => {
@@ -108,7 +109,7 @@ export function DepartmentList({
         </div>
       </div>
 
-      <div className="toolbar">
+      <FilterBar resultCount={visibleCount}>
         <div className="field">
           <label className="field-label">Bölüm Ara</label>
           <input
@@ -141,7 +142,7 @@ export function DepartmentList({
             <option value="NO_DATA">Veri Yok</option>
           </select>
         </div>
-      </div>
+      </FilterBar>
 
       {filteredData.length === 0 ? (
         <div className="empty-state">
@@ -195,23 +196,23 @@ export function DepartmentList({
 
                   return (
                     <tr key={dept.id}>
-                      <td className="td-strong">{dept.name}</td>
-                      <td>
+                      <td data-label="Bölüm" className="td-strong">{dept.name}</td>
+                      <td data-label="Tür">
                         <span className={`tag ${getTypeClass(dept.type)}`}>{dept.type}</span>
                       </td>
-                      <td className="text-muted">{dept.quota}</td>
-                      <td className="td-strong">{rank}</td>
-                      <td className="text-muted">{dept.score2025}</td>
-                      <td>
+                      <td data-label="Kontenjan" className="text-muted">{dept.quota}</td>
+                      <td data-label="Sıralama (2025)" className="td-strong">{rank}</td>
+                      <td data-label="Puan (2025)" className="text-muted">{dept.score2025}</td>
+                      <td data-label="QS Subject">
                         {subjectRank ? <span className="tag tag-cyan">#{subjectRank}</span> : '-'}
                       </td>
-                      <td>
+                      <td data-label="TÜMA">
                         {tumaRank ? <span className="tag tag-violet">#{tumaRank}</span> : '-'}
                       </td>
-                      <td>
+                      <td data-label="İstihdam Oranı">
                         <EmploymentBadge rate={employment?.rate || null} />
                       </td>
-                      <td>
+                      <td data-label="İşlemler">
                         <div className="flex">
                           <button
                             className="btn btn-ghost btn-sm"

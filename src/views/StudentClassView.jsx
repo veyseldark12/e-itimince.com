@@ -63,8 +63,24 @@ export function StudentClassView({ userClassId }) {
 
   if (loading) {
     return (
-      <div className="empty-state">
-        <div className="empty-title">Yükleniyor...</div>
+      <div>
+        <div className="skeleton skeleton-line w-40" style={{ height: 20, marginBottom: 16 }} />
+        <div className="skeleton skeleton-line w-60" style={{ height: 34, marginBottom: 24 }} />
+        <div className="panel mb-24">
+          <div className="skeleton skeleton-line w-40" style={{ marginBottom: 18 }} />
+          <div className="grid-auto">
+            <div className="skeleton skeleton-block" />
+            <div className="skeleton skeleton-block" />
+          </div>
+        </div>
+        <div className="panel">
+          <div className="skeleton skeleton-line w-40" style={{ marginBottom: 18 }} />
+          <div className="grid-auto grid-3">
+            <div className="skeleton skeleton-tile" />
+            <div className="skeleton skeleton-tile" />
+            <div className="skeleton skeleton-tile" />
+          </div>
+        </div>
       </div>
     );
   }

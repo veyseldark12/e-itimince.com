@@ -412,19 +412,19 @@ export function PuanHesaplamaView() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="td-strong"><span className="meta-item"><FaFileAlt /> TYT (2 Yıllık)</span></td>
-                    <td className="center">{sonuc.tytPuan}</td>
-                    <td className="center">~{sonuc.tytHamSiralama}</td>
-                    <td className="center td-strong text-accent">{sonuc.tytYerlesmePuan}</td>
-                    <td className="center td-strong">~{sonuc.tytYerlesmeSiralama || '-'}</td>
+                    <td data-label="Alan" className="td-strong"><span className="meta-item"><FaFileAlt /> TYT (2 Yıllık)</span></td>
+                    <td data-label="Ham Puan" className="center">{sonuc.tytPuan}</td>
+                    <td data-label="Ham Sıralama" className="center">~{sonuc.tytHamSiralama}</td>
+                    <td data-label="Yerleştirme Puanı" className="center td-strong text-accent">{sonuc.tytYerlesmePuan}</td>
+                    <td data-label="Yerleştirme Sıralaması" className="center td-strong">~{sonuc.tytYerlesmeSiralama || '-'}</td>
                   </tr>
                   {ALANLAR.map((tur) => (
                     <tr key={tur.key}>
-                      <td className="td-strong">{tur.name}</td>
-                      <td className="center">{sonuc.alanlar[tur.key].hamPuan}</td>
-                      <td className="center">~{sonuc.alanlar[tur.key].hamSiralama}</td>
-                      <td className="center td-strong text-accent">{sonuc.alanlar[tur.key].yerlesmePuan}</td>
-                      <td className="center td-strong">~{sonuc.alanlar[tur.key].yerlesmeSiralama || '-'}</td>
+                      <td data-label="Alan" className="td-strong">{tur.name}</td>
+                      <td data-label="Ham Puan" className="center">{sonuc.alanlar[tur.key].hamPuan}</td>
+                      <td data-label="Ham Sıralama" className="center">~{sonuc.alanlar[tur.key].hamSiralama}</td>
+                      <td data-label="Yerleştirme Puanı" className="center td-strong text-accent">{sonuc.alanlar[tur.key].yerlesmePuan}</td>
+                      <td data-label="Yerleştirme Sıralaması" className="center td-strong">~{sonuc.alanlar[tur.key].yerlesmeSiralama || '-'}</td>
                     </tr>
                   ))}
                 </tbody>

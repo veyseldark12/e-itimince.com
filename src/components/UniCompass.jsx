@@ -121,24 +121,32 @@ export function UniCompass({ percentageResults, topKey }) {
           );
         })}
 
-        {/* Kullanıcının konumu */}
+        {/* Kullanıcının konumu: en uygun üniversiteyi çevreleyen "SEN" halkası */}
         {userPos && (
           <g filter="url(#userGlow)">
-            <circle cx={toPx(userPos.x)} cy={toPy(userPos.y)} r="18" fill="rgba(245, 158, 11, 0.35)">
-              <animate attributeName="r" values="14;24;14" dur="2.4s" repeatCount="indefinite" />
-              <animate attributeName="opacity" values="0.4;0.08;0.4" dur="2.4s" repeatCount="indefinite" />
+            <circle
+              cx={toPx(userPos.x)}
+              cy={toPy(userPos.y)}
+              r="16"
+              fill="none"
+              stroke="#f59e0b"
+              strokeWidth="2.5"
+            >
+              <animate attributeName="r" values="16;21;16" dur="2.4s" repeatCount="indefinite" />
+              <animate attributeName="opacity" values="1;0.45;1" dur="2.4s" repeatCount="indefinite" />
             </circle>
             <circle
               cx={toPx(userPos.x)}
               cy={toPy(userPos.y)}
-              r="9"
-              fill="#f59e0b"
-              stroke="#ffffff"
-              strokeWidth="3"
+              r="16"
+              fill="none"
+              stroke="#fbbf24"
+              strokeWidth="1.5"
+              opacity="0.5"
             />
             <text
               x={toPx(userPos.x)}
-              y={toPy(userPos.y) - 24}
+              y={toPy(userPos.y) - 26}
               textAnchor="middle"
               fontSize="15"
               fontWeight="900"
@@ -162,12 +170,12 @@ export function UniCompass({ percentageResults, topKey }) {
         }}
       >
         <span>
-          <span style={{ color: '#fbbf24', fontWeight: '800' }}>● SEN</span> = senin konumun
+          <span style={{ color: '#fbbf24', fontWeight: '800' }}>◯ SEN</span> = en uygun üniversiten
         </span>
         <span>
           <span style={{ color: '#ffffff', fontWeight: '800' }}>●</span> Renkli noktalar = üniversiteler
         </span>
-        <span>Yakınlık = uyum düzeyi</span>
+        <span>Büyük nokta = test sonucundaki birinci üniversite</span>
       </div>
     </div>
   );

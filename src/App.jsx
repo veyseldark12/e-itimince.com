@@ -15,6 +15,7 @@ import { ytuData } from './data/ytuData';
 import { tobbData } from './data/tobbData'; // ← TOBB VERİLERİNİ İMPORT ET!
 
 import { Navbar } from './components/Navbar';
+import { MobileTabBar } from './components/MobileTabBar';
 import { Footer } from './components/Footer';
 import { HomeView } from './views/HomeView';
 import { UniversitiesView } from './views/UniversitiesView';
@@ -61,6 +62,13 @@ const tabFromHash = () => {
   return TAB_KEYS.includes(raw) ? raw : 'anasayfa';
 };
 
+// Koyu/açık tema tercihi tarayıcıda saklanır; yoksa işletim sistemi tercihine bakılır.
+const initialTheme = () => {
+  const saved = localStorage.getItem('theme');
+  if (saved === 'dark' || saved === 'light') return saved;
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+};
+
 export default function App() {
   const [activeTab, setActiveTab] = useState(tabFromHash);
   const [selectedUniKey, setSelectedUniKey] = useState('all');
@@ -80,6 +88,16 @@ export default function App() {
   const [user, setUser] = useState(null);
   const [userRole, setUserRole] = useState(null);
   const [userClassId, setUserClassId] = useState(null);
+
+  const [theme, setTheme] = useState(initialTheme);
+
+  // Tema değiştiğinde <html data-theme> özniteliğini güncelle ve tercihi kaydet.
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
 
   // ---------- SEKME <-> URL EŞLEŞMESİ ----------
   // Adres çubuğundaki #/sekme ile aktif sekme her zaman aynı kalır.
@@ -380,6 +398,8 @@ export default function App() {
         userRole={userRole}
         userClassId={userClassId}
         onLogout={handleLogout}
+        theme={theme}
+        onToggleTheme={toggleTheme}
       />
 
       <div className="container page-body">
@@ -453,8 +473,17 @@ export default function App() {
 
         {activeTab === 'puan-hesapla' && <PuanHesaplamaView />}
         {activeTab === 'holland-test' && <HollandTestView />}
-        {activeTab === 'teacher-panel' && <TeacherPanelView userRole={userRole} />}
+        {activeTab === 'teacher-panel' && (
+          <TeacherPanelView userRole={userRole} allDepartments={allDepartments} />
+        )}
       </div>
+
+      <MobileTabBar
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        compareCount={compareList.length}
+        favoritesCount={favorites.length}
+      />
 
       <Footer />
     </div>

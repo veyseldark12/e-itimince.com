@@ -765,10 +765,14 @@ select option {
    NAVIGASYON
    ============================================================ */
 
-.nav {
+.nav-wrap {
   position: sticky;
   top: 0;
   z-index: 1000;
+}
+
+.nav {
+  position: relative;
   height: var(--nav-h);
   display: flex;
   align-items: center;
@@ -970,22 +974,137 @@ select option {
   background: var(--surface-2);
 }
 
+/* Tam ekran mobil çekmece (drawer) + karartma katmanı */
+.nav-mobile-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fade-in 0.2s ease both;
+}
+
 .nav-mobile-panel {
-  position: absolute;
-  top: var(--nav-h);
-  left: 0;
+  position: fixed;
+  top: 0;
   right: 0;
+  bottom: 0;
+  z-index: 1600;
+  width: min(92vw, 380px);
+  display: flex;
+  flex-direction: column;
   background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  border-left: 1px solid var(--border);
   box-shadow: var(--shadow-lg);
-  padding: 16px 20px 24px;
+  animation: slide-in-right 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.nav-mobile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-mobile-title {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.nav-mobile-close {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.nav-mobile-close:hover {
+  background: var(--surface-3);
+}
+
+.nav-mobile-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 18px 4px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--text-faint);
+}
+
+.nav-mobile-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 14.5px;
+}
+
+.nav-mobile-search input:focus {
+  box-shadow: none;
+}
+
+.nav-mobile-body {
+  flex: 1;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
-  max-height: calc(100vh - var(--nav-h));
-  overflow-y: auto;
-  z-index: 999;
-  animation: fade-up 0.2s ease both;
+  padding: 12px 18px 24px;
+}
+
+.nav-mobile-empty {
+  padding: 24px 6px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.theme-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
 }
 
 .nav-mobile-link {
@@ -1841,4 +1960,423 @@ input[type='checkbox'] {
 .site-footer a {
   color: var(--accent);
   font-weight: 600;
+}
+
+/* ============================================================
+   KOYU MOD
+   Ana token'lar ezilerek tüm arayüz otomatik koyu tona geçer.
+   ============================================================ */
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #0b1120;
+  --bg-gradient:
+    radial-gradient(1100px 520px at 8% -12%, rgba(249, 115, 22, 0.14) 0%, transparent 58%),
+    radial-gradient(900px 460px at 96% -6%, rgba(14, 165, 233, 0.14) 0%, transparent 55%),
+    linear-gradient(180deg, #0b1120 0%, #0d1526 100%);
+
+  --surface: #131c2e;
+  --surface-2: #1a2436;
+  --surface-3: #223047;
+  --border: #26324a;
+  --border-strong: #35455f;
+
+  --text: #e9eefb;
+  --text-muted: #a7b4cc;
+  --text-faint: #75839e;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 6px 14px -4px rgba(0, 0, 0, 0.5), 0 16px 32px -12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 22px 50px -18px rgba(0, 0, 0, 0.7);
+}
+
+/* Koyu modda açık zemin varsayan sabit renkleri düzelt */
+html[data-theme='dark'] .nav {
+  background: rgba(19, 28, 46, 0.82);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme='dark'] .mobile-tabbar {
+  background: rgba(19, 28, 46, 0.94);
+  box-shadow: 0 -6px 20px -12px rgba(0, 0, 0, 0.7);
+}
+
+html[data-theme='dark'] .tag-cyan {
+  color: #7dd3fc;
+}
+
+html[data-theme='dark'] .tag-violet {
+  color: #c4b5fd;
+}
+
+html[data-theme='dark'] .tag-success {
+  color: #86efac;
+}
+
+html[data-theme='dark'] .tag-warn {
+  color: #fcd34d;
+}
+
+html[data-theme='dark'] .tag-danger {
+  color: #fca5a5;
+}
+
+html[data-theme='dark'] .note-accent {
+  color: #fdba74;
+}
+
+html[data-theme='dark'] .hero {
+  background:
+    radial-gradient(720px 320px at 12% -22%, rgba(249, 115, 22, 0.18), transparent 62%),
+    radial-gradient(640px 300px at 90% -12%, rgba(14, 165, 233, 0.16), transparent 60%),
+    var(--surface);
+}
+
+html[data-theme='dark'] .why-panel {
+  background:
+    radial-gradient(600px 240px at 50% 0%, rgba(249, 115, 22, 0.16), transparent 70%),
+    var(--surface);
+}
+
+html[data-theme='dark'] .btn-light {
+  background: #eef2f8;
+  color: var(--accent-hover);
+}
+
+/* ============================================================
+   TEMA DEĞİŞTİRİCİ
+   ============================================================ */
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 17px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-2);
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+/* ============================================================
+   İSKELET (Skeleton) YÜKLEME
+   ============================================================ */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--surface-2);
+  border-radius: var(--r-sm);
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: skeleton-shine 1.35s ease-in-out infinite;
+}
+
+html[data-theme='dark'] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+}
+
+@keyframes skeleton-shine {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-line {
+  height: 12px;
+  margin-bottom: 10px;
+}
+
+.skeleton-line.w-40 {
+  width: 40%;
+}
+
+.skeleton-line.w-60 {
+  width: 60%;
+}
+
+.skeleton-line.w-80 {
+  width: 80%;
+}
+
+.skeleton-block {
+  height: 120px;
+  border-radius: var(--r-lg);
+  margin-bottom: 14px;
+}
+
+.skeleton-tile {
+  height: 68px;
+  border-radius: var(--r-md);
+}
+
+/* ============================================================
+   FİLTRE ÇUBUĞU + MOBİL BOTTOM-SHEET
+   ============================================================ */
+
+.only-mobile-sm {
+  display: none;
+}
+
+.filter-trigger {
+  width: 100%;
+  justify-content: center;
+}
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1800;
+  display: flex;
+  align-items: flex-end;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: fade-in 0.2s ease both;
+}
+
+.sheet {
+  width: 100%;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-top-left-radius: var(--r-xl);
+  border-top-right-radius: var(--r-xl);
+  box-shadow: var(--shadow-lg);
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-close {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sheet-close:hover {
+  background: var(--surface-3);
+}
+
+.sheet-body {
+  padding: 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheet-body .field {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.sheet-body .field-static {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sheet-foot {
+  padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+}
+
+/* ============================================================
+   MOBİL ALT SEKME ÇUBUĞU
+   ============================================================ */
+
+.mobile-tabbar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .only-mobile-sm {
+    display: block;
+  }
+
+  .mobile-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1400;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 20px -12px rgba(15, 23, 42, 0.25);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-tabbar-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 7px 4px;
+    border: none;
+    background: transparent;
+    color: var(--text-faint);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+
+  .mobile-tabbar-item svg {
+    font-size: 18px;
+  }
+
+  .mobile-tabbar-item.active {
+    color: var(--accent);
+  }
+
+  .mobile-tabbar-badge {
+    position: absolute;
+    top: 1px;
+    right: 50%;
+    transform: translateX(15px);
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  /* Sabit alt çubuğun içeriği kapatmaması için */
+  .page-body {
+    padding-bottom: 96px;
+  }
+
+  .site-footer {
+    padding-bottom: 96px;
+  }
+}
+
+/* ============================================================
+   TABLO → KART (dar ekran)
+   data-label nitelikleri .dtable hücrelerinde kullanılır.
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .dtable-wrap,
+  .dtable-scroll {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .dtable,
+  .dtable tbody,
+  .dtable tr,
+  .dtable td {
+    display: block;
+    width: 100%;
+  }
+
+  .dtable thead {
+    display: none;
+  }
+
+  .dtable tbody tr {
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    padding: 6px 4px;
+    margin-bottom: 12px;
+  }
+
+  .dtable tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .dtable tbody td {
+    border: none;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: right;
+  }
+
+  .dtable tbody td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    text-align: left;
+  }
+
+  .dtable tbody td:not([data-label])::before {
+    content: none;
+  }
+
+  .dtable tbody td.center {
+    text-align: right;
+  }
+
+  .dtable .uni-cell {
+    justify-content: flex-end;
+    text-align: right;
+  }
 }

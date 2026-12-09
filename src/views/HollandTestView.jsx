@@ -154,11 +154,28 @@ export function HollandTestView() {
     setResult(null);
   };
 
-  if (loading || calculating) {
+  if (calculating) {
     return (
       <div className="empty-state">
-        <div className="empty-title">
-          {calculating ? 'Sonuçlar hesaplanıyor ve kaydediliyor...' : 'Yükleniyor...'}
+        <div className="empty-title">Sonuçlar hesaplanıyor ve kaydediliyor...</div>
+      </div>
+    );
+  }
+
+  if (loading) {
+    return (
+      <div>
+        <div className="skeleton skeleton-line w-40" style={{ height: 20, marginBottom: 16 }} />
+        <div className="skeleton skeleton-line w-60" style={{ height: 34, marginBottom: 24 }} />
+        <div className="panel panel-lg">
+          <div className="skeleton skeleton-line w-80" style={{ height: 22, marginBottom: 24 }} />
+          <div className="grid-auto">
+            <div className="skeleton skeleton-block" style={{ height: 48 }} />
+            <div className="skeleton skeleton-block" style={{ height: 48 }} />
+            <div className="skeleton skeleton-block" style={{ height: 48 }} />
+            <div className="skeleton skeleton-block" style={{ height: 48 }} />
+            <div className="skeleton skeleton-block" style={{ height: 48 }} />
+          </div>
         </div>
       </div>
     );

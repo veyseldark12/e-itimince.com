@@ -15,6 +15,7 @@ import {
   FaLightbulb,
 } from 'react-icons/fa';
 import { PageHeader } from '../components/PageHeader';
+import { FilterBar } from '../components/FilterBar';
 import { uniDatabase } from '../data/uniDatabase';
 
 export function QSRankingsView() {
@@ -121,7 +122,7 @@ export function QSRankingsView() {
       />
 
       {/* Filtreler */}
-      <div className="toolbar">
+      <FilterBar resultCount={filteredUniversities.length}>
         {/* Subject Seçimi */}
         <div className="field">
           <label className="field-label"><span className="meta-item"><FaBookOpen /> Alan Seç</span></label>
@@ -164,7 +165,7 @@ export function QSRankingsView() {
           <span className="field-static-label">Sonuç</span>
           <span className="field-static-value">{filteredUniversities.length}</span>
         </div>
-      </div>
+      </FilterBar>
 
       {/* Tablo */}
       {filteredUniversities.length > 0 ? (
@@ -196,7 +197,7 @@ export function QSRankingsView() {
                       <td className="text-muted">
                         {index + 1}
                       </td>
-                      <td>
+                      <td data-label="Üniversite">
                         <div className="uni-cell">
                           <span className="uni-cell-icon">
                             <uni.icon />
@@ -205,18 +206,20 @@ export function QSRankingsView() {
                         </div>
                       </td>
                       <td
+                        data-label={selectedSubject === 'ALL' ? 'QS Genel' : selectedSubject}
                         className={`center ${hasSubjectRank ? 'td-strong' : 'text-muted'}`}
                         style={hasSubjectRank ? { color: getQSRankColor(subjectRank) } : undefined}
                       >
                         {hasSubjectRank ? formatQSRank(subjectRank) : '-'}
                       </td>
                       <td
+                        data-label="QS Genel"
                         className={`center ${uni.qs ? 'td-strong' : 'text-muted'}`}
                         style={uni.qs ? { color: getQSRankColor(uni.qs) } : undefined}
                       >
                         {uni.qs ? `#${uni.qs}` : '-'}
                       </td>
-                      <td className="center">
+                      <td data-label="Durum" className="center">
                         {hasSubjectRank ? (
                           <span className={getQSRankTag(subjectRank)}>
                             {(() => {

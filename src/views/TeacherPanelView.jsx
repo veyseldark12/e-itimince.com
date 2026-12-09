@@ -1,18 +1,26 @@
 // src/views/TeacherPanelView.jsx
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import * as XLSX from 'xlsx';
 import { supabase } from '../lib/supabaseClient';
 import { PROFESSIONS_DATABASE } from '../constants/professionsData';
 import { PageHeader } from '../components/PageHeader';
 import {
+  FaArrowDown,
+  FaArrowUp,
   FaBan,
   FaBook,
+  FaBullhorn,
   FaBullseye,
   FaChalkboardTeacher,
   FaChartBar,
+  FaChartPie,
   FaClipboardList,
+  FaFileExcel,
   FaLightbulb,
+  FaListOl,
   FaPlus,
+  FaSave,
   FaStickyNote,
   FaTimes,
   FaTrash,
@@ -37,7 +45,103 @@ const hollandTypeName = (type) => {
   return Object.values(HOLLAND_TYPE_NAMES).find((name) => type.includes(name)) || '';
 };
 
-export function TeacherPanelView({ userRole }) {
+// Holland Tipleri ve Meslek Uyum Analizi (bileşen dışında: analitik hesabında da kullanılır)
+const analyzeCompatibility = (studentHollandType, targetProfessionName) => {
+  if (!studentHollandType || !targetProfessionName) return null;
+
+  const foundProfession = PROFESSIONS_DATABASE.find((p) => p.name === targetProfessionName);
+  const professionType = foundProfession ? foundProfession.type : 'Bilinmiyor';
+
+  const cleanStudentType = hollandTypeName(studentHollandType);
+
+  const isCompatible = cleanStudentType === professionType;
+
+  const reasoning = `Öğrencinin baskın tipi (${cleanStudentType}), seçtiği "${targetProfessionName}" mesleğinin gereksinimi olan (${professionType}) özelliklerle `;
+
+  return {
+    status: isCompatible ? 'Uyumlu' : 'Dikkat Edilmeli',
+    color: isCompatible ? '#10b981' : '#f59e0b',
+    message: isCompatible
+      ? reasoning + 'tamamen örtüşmektedir. Öğrencinin potansiyeli bu alanda başarılı olması için oldukça uygundur.'
+      : reasoning + 'tam olarak uyuşmamaktadır. Öğrencinin kariyer yönelimi ile hedeflediği alan arasında farklılıklar bulunuyor, detaylı değerlendirilmelidir.',
+  };
+};
+
+// Sayı sözlüğünü (ör. { R: 5, I: 3 }) azalan sırada en büyük N kayda indirger.
+const topEntries = (counts, n = 3) =>
+  Object.entries(counts || {})
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, n);
+
+// Sınıfın toplu istatistiklerini ve Excel satırlarını üretir.
+const computeClassStats = (students, dataRows, allDepartments) => {
+  const dataMap = new Map();
+  (dataRows || []).forEach((row) => dataMap.set(row.student_id, row));
+
+  const deptMap = new Map();
+  (allDepartments || []).forEach((d) => deptMap.set(d.id, d));
+
+  const hollandCounts = {};
+  const uniCounts = {};
+  const deptCounts = {};
+  const favCounts = {};
+  let completed = 0;
+  let compatible = 0;
+  let attention = 0;
+
+  const rows = (students || []).map((s) => {
+    const sd = dataMap.get(s.id) || {};
+    const top1 = sd.holland_result?.top1 || null;
+    const favIds = Array.isArray(sd.favorites) ? sd.favorites : [];
+    const uni = s.target_university || '';
+    const dept = s.target_department || '';
+
+    if (top1) {
+      completed += 1;
+      hollandCounts[top1] = (hollandCounts[top1] || 0) + 1;
+    }
+    if (uni) uniCounts[uni] = (uniCounts[uni] || 0) + 1;
+    if (dept) deptCounts[dept] = (deptCounts[dept] || 0) + 1;
+    favIds.forEach((id) => {
+      favCounts[id] = (favCounts[id] || 0) + 1;
+    });
+
+    const analysis = top1 && dept ? analyzeCompatibility(top1, dept) : null;
+    if (analysis) {
+      if (analysis.status === 'Uyumlu') compatible += 1;
+      else attention += 1;
+    }
+
+    return {
+      name: s.name || 'İsimsiz Öğrenci',
+      email: s.email || '',
+      uni,
+      dept,
+      holland: top1 ? `${hollandTypeName(top1)} (${top1})` : '',
+      status: analysis ? analysis.status : '',
+      favorites: favIds
+        .map((id) => {
+          const d = deptMap.get(id);
+          return d ? `${d.uniName} - ${d.name}` : id;
+        })
+        .join(' | '),
+    };
+  });
+
+  return {
+    total: (students || []).length,
+    completed,
+    compatible,
+    attention,
+    hollandCounts,
+    uniCounts,
+    deptCounts,
+    favCounts,
+    rows,
+  };
+};
+
+export function TeacherPanelView({ userRole, allDepartments = [] }) {
   // State Yönetimi
   const [classes, setClasses] = useState([]);
   const [selectedClass, setSelectedClass] = useState(null);
@@ -47,8 +151,21 @@ export function TeacherPanelView({ userRole }) {
   const [studentData, setStudentData] = useState(null);
   const [selectedStudentProfile, setSelectedStudentProfile] = useState(null);
 
+  // Sınıftaki tüm öğrencilerin test verileri (sınıf analitiği için)
+  const [classStudentData, setClassStudentData] = useState([]);
+
   const [studentNotes, setStudentNotes] = useState([]);
   const [newNoteText, setNewNoteText] = useState('');
+
+  // Tercih listesi düzenleme state'leri
+  const [favDraft, setFavDraft] = useState([]);
+  const [favSearch, setFavSearch] = useState('');
+  const [savingFav, setSavingFav] = useState(false);
+
+  // Duyuru / toplu öneri state'leri
+  const [announcementText, setAnnouncementText] = useState('');
+  const [announcementTarget, setAnnouncementTarget] = useState('class');
+  const [sendingAnnouncement, setSendingAnnouncement] = useState(false);
 
   // Yeni Sınıf Form State'leri
   const [newClassName, setNewClassName] = useState('');
@@ -61,6 +178,12 @@ export function TeacherPanelView({ userRole }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+
+  // Sınıf geneli özet (Holland dağılımı, hedefler, uyum oranları)
+  const classStats = useMemo(
+    () => computeClassStats(students, classStudentData, allDepartments),
+    [students, classStudentData, allDepartments]
+  );
 
   // Sınıfları Veritabanından Çekme
   const fetchClasses = async () => {
@@ -114,14 +237,33 @@ export function TeacherPanelView({ userRole }) {
 
     if (error) {
       console.error('Öğrenciler çekilirken hata oluştu:', error.message);
-    } else {
-      setStudents(data || []);
-      setSelectedClass(classId);
-      setSelectedStudent(null);
-      setStudentData(null);
-      setSelectedStudentProfile(null);
-      setStudentNotes([]);
+      setLoading(false);
+      return;
     }
+
+    const list = data || [];
+    setStudents(list);
+    setSelectedClass(classId);
+    setSelectedStudent(null);
+    setStudentData(null);
+    setSelectedStudentProfile(null);
+    setStudentNotes([]);
+    setFavDraft([]);
+    setFavSearch('');
+
+    // Sınıftaki tüm öğrencilerin test verilerini (tercih listesi + Holland) çek
+    const ids = list.map((s) => s.id);
+    if (ids.length > 0) {
+      const { data: sd, error: sdError } = await supabase
+        .from('student_data')
+        .select('student_id, favorites, holland_result')
+        .in('student_id', ids);
+      if (sdError) console.error('Sınıf test verileri çekilemedi:', sdError.message);
+      setClassStudentData(sd || []);
+    } else {
+      setClassStudentData([]);
+    }
+
     setLoading(false);
   };
 
@@ -141,7 +283,7 @@ export function TeacherPanelView({ userRole }) {
     }
 
     // Profil bilgisi
-    const profileData = students.find(s => s.id === studentId);
+    const profileData = students.find((s) => s.id === studentId);
 
     // Öğretmen koçluk notları
     const { data: notesData, error: notesError } = await supabase
@@ -155,6 +297,8 @@ export function TeacherPanelView({ userRole }) {
     }
 
     setStudentData(testData || {});
+    setFavDraft(Array.isArray(testData?.favorites) ? [...testData.favorites] : []);
+    setFavSearch('');
     setSelectedStudentProfile(profileData || null);
     setSelectedStudent(studentId);
     setStudentNotes(notesData || []);
@@ -179,7 +323,7 @@ export function TeacherPanelView({ userRole }) {
         teacher_id: user.id,
         school_name: schoolName.trim(),
         capacity: parseInt(capacity, 10) || 30,
-        description: description.trim()
+        description: description.trim(),
       }]);
 
     if (!error) {
@@ -209,6 +353,7 @@ export function TeacherPanelView({ userRole }) {
       setSelectedClass(null);
       setStudents([]);
       setSelectedStudent(null);
+      setClassStudentData([]);
       fetchClasses();
     } else {
       setMessage('Sınıf silinirken hata oluştu: ' + error.message);
@@ -240,7 +385,7 @@ export function TeacherPanelView({ userRole }) {
       }
 
       if (userData.role !== 'student') {
-        setMessage(`Bu kullanıcı bir öğrenci hesabı değil.`);
+        setMessage('Bu kullanıcı bir öğrenci hesabı değil.');
         setLoading(false);
         return;
       }
@@ -281,12 +426,14 @@ export function TeacherPanelView({ userRole }) {
 
     if (!error) {
       setMessage('Öğrenci sınıftan çıkarıldı!');
-      setStudents(prev => prev.filter(s => s.id !== studentId));
+      setStudents((prev) => prev.filter((s) => s.id !== studentId));
+      setClassStudentData((prev) => prev.filter((r) => r.student_id !== studentId));
       if (selectedStudent === studentId) {
         setSelectedStudent(null);
         setStudentData(null);
         setSelectedStudentProfile(null);
         setStudentNotes([]);
+        setFavDraft([]);
       }
     } else {
       setMessage('Hata oluştu: ' + error.message);
@@ -307,7 +454,7 @@ export function TeacherPanelView({ userRole }) {
       .insert([{
         teacher_id: user.id,
         student_id: selectedStudent,
-        note: newNoteText.trim()
+        note: newNoteText.trim(),
       }])
       .select()
       .single();
@@ -329,39 +476,175 @@ export function TeacherPanelView({ userRole }) {
       .eq('id', noteId);
 
     if (!error) {
-      setStudentNotes(prevNotes => prevNotes.filter(n => n.id !== noteId));
+      setStudentNotes((prevNotes) => prevNotes.filter((n) => n.id !== noteId));
     } else {
       console.error('Not silinemedi:', error.message);
     }
   };
 
-  // Holland Tipleri ve Meslek Uyum Analizi Fonksiyonu
-  const analyzeCompatibility = (studentHollandType, targetProfessionName) => {
-    if (!studentHollandType || !targetProfessionName) return null;
+  // ---- Tercih Listesi Düzenleme ----
 
-    const foundProfession = PROFESSIONS_DATABASE.find(p => p.name === targetProfessionName);
-    const professionType = foundProfession ? foundProfession.type : "Bilinmiyor";
+  // Öğrencinin tercih listesine bölüm ekler (varsa yok sayar).
+  const addFavorite = (deptId) => {
+    setFavDraft((prev) => (prev.includes(deptId) ? prev : [...prev, deptId]));
+  };
 
-    const cleanStudentType = hollandTypeName(studentHollandType);
+  // Tercih listesinden bölüm çıkarır.
+  const removeFavorite = (deptId) => {
+    setFavDraft((prev) => prev.filter((id) => id !== deptId));
+  };
 
-    const isCompatible = cleanStudentType === professionType;
+  // Tercih sırasını yukarı/aşağı taşır (sıra = öncelik).
+  const moveFavorite = (index, direction) => {
+    setFavDraft((prev) => {
+      const next = [...prev];
+      const target = index + direction;
+      if (target < 0 || target >= next.length) return prev;
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
 
-    let reasoning = `Öğrencinin baskın tipi (${cleanStudentType}), seçtiği "${targetProfessionName}" mesleğinin gereksinimi olan (${professionType}) özelliklerle `;
+  // Öğretmenin düzenlediği tercih listesini öğrenciye kaydeder.
+  const saveFavorites = async () => {
+    if (!selectedStudent) return;
 
-    return {
-      status: isCompatible ? 'Uyumlu' : 'Dikkat Edilmeli',
-      color: isCompatible ? '#10b981' : '#f59e0b',
-      message: isCompatible
-        ? reasoning + "tamamen örtüşmektedir. Öğrencinin potansiyeli bu alanda başarılı olması için oldukça uygundur."
-        : reasoning + "tam olarak uyuşmamaktadır. Öğrencinin kariyer yönelimi ile hedeflediği alan arasında farklılıklar bulunuyor, detaylı değerlendirilmelidir."
-    };
+    setSavingFav(true);
+    setMessage('');
+    const { error } = await supabase
+      .from('student_data')
+      .upsert(
+        { student_id: selectedStudent, favorites: favDraft, updated_at: new Date().toISOString() },
+        { onConflict: 'student_id' }
+      );
+
+    if (!error) {
+      setStudentData((prev) => ({ ...(prev || {}), favorites: favDraft }));
+      setClassStudentData((prev) => {
+        const others = prev.filter((r) => r.student_id !== selectedStudent);
+        return [...others, { student_id: selectedStudent, favorites: favDraft, holland_result: studentData?.holland_result || null }];
+      });
+      setMessage('Tercih listesi güncellendi.');
+    } else {
+      setMessage('Tercih listesi kaydedilemedi: ' + error.message);
+    }
+    setSavingFav(false);
+  };
+
+  // ---- Duyuru / Toplu Öneri ----
+
+  const sendAnnouncement = async () => {
+    if (!announcementText.trim()) {
+      setMessage('Duyuru metni boş olamaz.');
+      return;
+    }
+
+    const isBulk = announcementTarget === 'class';
+    const targets = isBulk ? students.map((s) => s.id) : [announcementTarget];
+
+    if (targets.length === 0) {
+      setMessage('Gönderilecek öğrenci bulunamadı.');
+      return;
+    }
+
+    setSendingAnnouncement(true);
+    setMessage('');
+
+    const payload = targets.map((id) => ({
+      student_id: id,
+      note: `${isBulk ? '[DUYURU]' : '[ÖNERİ]'} ${announcementText.trim()}`,
+    }));
+
+    const { error } = await supabase.from('student_notes').insert(payload);
+
+    if (!error) {
+      setMessage(`Mesaj ${targets.length} öğrenciye gönderildi.`);
+      setAnnouncementText('');
+    } else {
+      setMessage('Mesaj gönderilemedi: ' + error.message);
+    }
+    setSendingAnnouncement(false);
+  };
+
+  // ---- Excel Dışa Aktarma ----
+
+  const exportClassToExcel = () => {
+    if (!classStats || classStats.rows.length === 0) {
+      setMessage('Dışa aktarılacak öğrenci bulunamadı.');
+      return;
+    }
+
+    const sheetData = classStats.rows.map((r, i) => ({
+      'No': i + 1,
+      'Ad Soyad': r.name,
+      'E-posta': r.email,
+      'Hedef Üniversite': r.uni,
+      'Hedef Meslek/Bölüm': r.dept,
+      'Holland Tipi': r.holland,
+      'Uyum Durumu': r.status,
+      'Tercih Listesi': r.favorites,
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(sheetData);
+    ws['!cols'] = [
+      { wch: 5 }, { wch: 22 }, { wch: 28 }, { wch: 22 },
+      { wch: 26 }, { wch: 18 }, { wch: 14 }, { wch: 55 },
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sınıf Raporu');
+
+    const cls = classes.find((c) => c.id === selectedClass);
+    const safeName = (cls?.name || 'sinif').replace(/[^\w-]+/g, '_');
+    XLSX.writeFile(wb, `${safeName}_kariyer_raporu.xlsx`);
   };
 
   // Öğrenci Arama Filtrelemesi
-  const filteredStudents = students.filter(s =>
-    (s.name && s.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (s.email && s.email.toLowerCase().includes(searchTerm.toLowerCase()))
+  const filteredStudents = students.filter(
+    (s) =>
+      (s.name && s.name.toLowerCase().includes(searchTerm.toLowerCase())) ||
+      (s.email && s.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
+
+  // Tercih listesine bölüm eklemek için arama sonuçları
+  const deptSearchResults =
+    favSearch.trim().length >= 2
+      ? allDepartments.filter(
+          (d) =>
+            !favDraft.includes(d.id) &&
+            (d.name.toLowerCase().includes(favSearch.toLowerCase()) ||
+              d.uniName.toLowerCase().includes(favSearch.toLowerCase()))
+        )
+      : [];
+
+  const completionRate = classStats.total
+    ? Math.round((classStats.completed / classStats.total) * 100)
+    : 0;
+
+  const favTopEntries = topEntries(classStats.favCounts, 3).map(([id, count]) => {
+    const d = allDepartments.find((x) => x.id === id);
+    return [d ? d.name : id, count];
+  });
+
+  const isSuccessMessage =
+    message.includes('başarıyla') ||
+    message.includes('çıkarıldı') ||
+    message.includes('güncellendi') ||
+    message.includes('gönderildi');
+
+  // Sıralı istatistik listesi (etiket + değer) çizimi
+  const renderRanking = (entries) =>
+    entries.length === 0 ? (
+      <p className="text-muted text-sm mt-8">Veri yok</p>
+    ) : (
+      entries.map(([label, count]) => (
+        <div key={label} className="flex-between text-sm mt-8" style={{ gap: 8 }}>
+          <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            {label}
+          </span>
+          <strong>{count}</strong>
+        </div>
+      ))
+    );
 
   return (
     <div className="animate-up">
@@ -381,7 +664,7 @@ export function TeacherPanelView({ userRole }) {
       {message && (
         <div
           className="note flex-between mb-16"
-          style={{ color: message.includes('başarıyla') || message.includes('çıkarıldı') ? 'var(--success)' : 'var(--danger)' }}
+          style={{ color: isSuccessMessage ? 'var(--success)' : 'var(--danger)' }}
         >
           <span>{message}</span>
           <button className="btn btn-ghost btn-sm" onClick={() => setMessage('')}><FaTimes /></button>
@@ -535,13 +818,13 @@ export function TeacherPanelView({ userRole }) {
                         <div className="stat-tile">
                           <div className="stat-label">Hedef Üniversite</div>
                           <div className="stat-value">
-                            {selectedStudentProfile?.target_university || selectedStudentProfile?.university || selectedStudentProfile?.target_uni || selectedStudentProfile?.hedef_universite || 'Belirtilmemiş'}
+                            {selectedStudentProfile?.target_university || 'Belirtilmemiş'}
                           </div>
                         </div>
                         <div className="stat-tile">
                           <div className="stat-label">Hedef Meslek</div>
                           <div className="stat-value text-accent">
-                            {selectedStudentProfile?.target_department || selectedStudentProfile?.department || selectedStudentProfile?.hedef_bolum || 'Belirtilmemiş'}
+                            {selectedStudentProfile?.target_department || 'Belirtilmemiş'}
                           </div>
                         </div>
                       </div>
@@ -596,6 +879,97 @@ export function TeacherPanelView({ userRole }) {
                       )}
                     </div>
 
+                    {/* Tercih Listesi (Öğretmen Düzenleyebilir) */}
+                    <div className="panel">
+                      <h4 className="panel-title"><FaListOl /> Tercih Listesi ({favDraft.length})</h4>
+                      <p className="text-muted text-sm">
+                        Öğrencinin tercih sırasını düzenleyebilirsiniz. Üstteki bölümler daha yüksek önceliklidir.
+                      </p>
+
+                      {favDraft.length === 0 ? (
+                        <p className="text-muted text-sm mt-8">Öğrencinin tercih listesi boş.</p>
+                      ) : (
+                        <div className="grid-auto mt-8">
+                          {favDraft.map((id, index) => {
+                            const dept = allDepartments.find((d) => d.id === id);
+                            return (
+                              <div key={id} className="list-row flex-between" style={{ padding: '10px 14px' }}>
+                                <div style={{ minWidth: 0 }}>
+                                  <div className="td-strong">{index + 1}. {dept ? dept.name : id}</div>
+                                  <div className="text-muted text-sm">
+                                    {dept ? `${dept.uniName} • ${dept.type} • Sıra: ${dept.rank2025}` : 'Bölüm bulunamadı'}
+                                  </div>
+                                </div>
+                                <div style={{ display: 'flex', gap: 6 }}>
+                                  <button
+                                    className="btn btn-ghost btn-sm"
+                                    disabled={index === 0}
+                                    onClick={() => moveFavorite(index, -1)}
+                                    title="Yukarı taşı"
+                                  >
+                                    <FaArrowUp />
+                                  </button>
+                                  <button
+                                    className="btn btn-ghost btn-sm"
+                                    disabled={index === favDraft.length - 1}
+                                    onClick={() => moveFavorite(index, 1)}
+                                    title="Aşağı taşı"
+                                  >
+                                    <FaArrowDown />
+                                  </button>
+                                  <button
+                                    className="btn btn-ghost btn-sm"
+                                    onClick={() => removeFavorite(id)}
+                                    title="Listeden çıkar"
+                                  >
+                                    <FaTimes />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+
+                      {/* Tercih listesine bölüm ekleme */}
+                      <div className="toolbar mt-16">
+                        <div className="field">
+                          <input
+                            type="text"
+                            placeholder="Bölüm ekle: üniversite veya bölüm adı ara..."
+                            value={favSearch}
+                            onChange={(e) => setFavSearch(e.target.value)}
+                          />
+                        </div>
+                      </div>
+
+                      {favSearch.trim().length >= 2 && (
+                        <div className="grid-auto">
+                          {deptSearchResults.length === 0 ? (
+                            <p className="text-muted text-sm">Eşleşen bölüm bulunamadı.</p>
+                          ) : (
+                            deptSearchResults.slice(0, 8).map((d) => (
+                              <div key={d.id} className="list-row flex-between" style={{ padding: '10px 14px' }}>
+                                <div style={{ minWidth: 0 }}>
+                                  <div className="td-strong">{d.name}</div>
+                                  <div className="text-muted text-sm">
+                                    {d.uniName} • {d.type} • Sıra: {d.rank2025}
+                                  </div>
+                                </div>
+                                <button className="btn btn-outline btn-sm" onClick={() => addFavorite(d.id)}>
+                                  <FaPlus /> Ekle
+                                </button>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      )}
+
+                      <button className="btn btn-primary mt-16" onClick={saveFavorites} disabled={savingFav}>
+                        <FaSave /> {savingFav ? 'Kaydediliyor...' : 'Tercih Listesini Kaydet'}
+                      </button>
+                    </div>
+
                     {/* Koçluk Notları Bölümü */}
                     <div className="panel">
                       <h4 className="panel-title"><FaStickyNote /> Koçluk Notları & Görüşmeler</h4>
@@ -628,6 +1002,90 @@ export function TeacherPanelView({ userRole }) {
                     </div>
                   </div>
                 )}
+              </div>
+
+              {/* Sınıf Analitiği & Özet */}
+              <div className="panel">
+                <div className="flex-between mb-16">
+                  <h4 className="panel-title" style={{ margin: 0 }}><FaChartPie /> Sınıf Analitiği & Özet</h4>
+                  <button className="btn btn-outline btn-sm" onClick={exportClassToExcel}>
+                    <FaFileExcel /> Excel'e Aktar
+                  </button>
+                </div>
+
+                <div className="grid-auto grid-4">
+                  <div className="stat-tile">
+                    <div className="stat-label">Toplam Öğrenci</div>
+                    <div className="stat-value">{classStats.total}</div>
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-label">Test Tamamlayan</div>
+                    <div className="stat-value">{classStats.completed}</div>
+                    <div className="text-muted text-sm">%{completionRate} oran</div>
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-label">Uyumlu Hedef</div>
+                    <div className="stat-value" style={{ color: 'var(--success)' }}>{classStats.compatible}</div>
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-label">Dikkat Gereken</div>
+                    <div className="stat-value" style={{ color: 'var(--accent)' }}>{classStats.attention}</div>
+                  </div>
+                </div>
+
+                <div className="progress mt-16" title={`Test tamamlama oranı: %${completionRate}`}>
+                  <span style={{ width: `${completionRate}%` }} />
+                </div>
+
+                <div className="grid-auto grid-3 mt-16">
+                  <div className="stat-tile">
+                    <div className="stat-label">Holland Tipi Dağılımı</div>
+                    {renderRanking(
+                      topEntries(classStats.hollandCounts, 3).map(([k, v]) => [`${hollandTypeName(k)} (${k})`, v])
+                    )}
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-label">En Çok Hedeflenen Üniversite</div>
+                    {renderRanking(topEntries(classStats.uniCounts, 3))}
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-label">En Çok Hedeflenen Bölüm</div>
+                    {renderRanking(topEntries(classStats.deptCounts, 3))}
+                  </div>
+                  <div className="stat-tile">
+                    <div className="stat-label">En Çok Favorilenen Bölüm</div>
+                    {renderRanking(favTopEntries)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Sınıfa Duyuru & Toplu Öneri */}
+              <div className="panel">
+                <h4 className="panel-title"><FaBullhorn /> Sınıfa Duyuru & Toplu Öneri</h4>
+                <p className="text-muted text-sm">
+                  Gönderdiğiniz mesajlar öğrencilerin "Sınıfım" sayfasındaki öğretmen notları alanında görünür.
+                </p>
+                <div className="field mt-8">
+                  <label className="field-label">Alıcı</label>
+                  <select value={announcementTarget} onChange={(e) => setAnnouncementTarget(e.target.value)}>
+                    <option value="class">Tüm Sınıf ({students.length} öğrenci)</option>
+                    {students.map((s) => (
+                      <option key={s.id} value={s.id}>{s.name || s.email}</option>
+                    ))}
+                  </select>
+                </div>
+                <textarea
+                  placeholder="Duyuru veya toplu öneri metnini yazın..."
+                  value={announcementText}
+                  onChange={(e) => setAnnouncementText(e.target.value)}
+                />
+                <button
+                  className="btn btn-primary btn-sm mt-8"
+                  onClick={sendAnnouncement}
+                  disabled={sendingAnnouncement}
+                >
+                  <FaBullhorn /> {sendingAnnouncement ? 'Gönderiliyor...' : 'Gönder'}
+                </button>
               </div>
             </div>
           ) : (
