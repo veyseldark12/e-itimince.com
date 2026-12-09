@@ -2,14 +2,13 @@
 
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    'Supabase bağlantı bilgileri eksik. Proje kökündeki .env dosyasında VITE_SUPABASE_URL ve VITE_SUPABASE_ANON_KEY tanımlı olmalıdır.'
-  );
-}
+// Ortam değişkenleri (Vercel/.env) tanımlıysa onlar kullanılır; tanımlı değilse
+// sitenin beyaz ekranla açılmaması için yayımlanabilir (public) varsayılan değerlere düşülür.
+const supabaseUrl =
+  import.meta.env.VITE_SUPABASE_URL || 'https://mvxorpbfimlipmmccjoa.supabase.co';
+const supabaseAnonKey =
+  import.meta.env.VITE_SUPABASE_ANON_KEY ||
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im12eG9ycGJmaW1saXBtbWNjam9hIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUzNDMzNjcsImV4cCI6MjEwMDkxOTM2N30.32ZP0eh2lbPlgRGnTGUKV_vEFAO6eDPqXB6sKqSCsR8';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
