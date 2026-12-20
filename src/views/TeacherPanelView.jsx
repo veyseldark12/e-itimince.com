@@ -172,6 +172,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
   const [schoolName, setSchoolName] = useState('');
   const [capacity, setCapacity] = useState(30);
   const [description, setDescription] = useState('');
+  const [newClassGrade, setNewClassGrade] = useState(9);
 
   // Öğrenci Ekleme ve Arama State'leri
   const [studentEmail, setStudentEmail] = useState('');
@@ -324,6 +325,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
         school_name: schoolName.trim(),
         capacity: parseInt(capacity, 10) || 30,
         description: description.trim(),
+        grade: parseInt(newClassGrade, 10) || null,
       }]);
 
     if (!error) {
@@ -332,6 +334,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
       setSchoolName('');
       setCapacity(30);
       setDescription('');
+      setNewClassGrade(9);
       fetchClasses();
     } else {
       setMessage('Hata oluştu: ' + error.message);
@@ -691,6 +694,18 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
                 value={schoolName}
                 onChange={(e) => setSchoolName(e.target.value)}
               />
+              <div className="field">
+                <label className="field-label">Sınıf Düzeyi:</label>
+                <select
+                  value={newClassGrade}
+                  onChange={(e) => setNewClassGrade(e.target.value)}
+                >
+                  <option value={9}>9. Sınıf</option>
+                  <option value={10}>10. Sınıf</option>
+                  <option value={11}>11. Sınıf</option>
+                  <option value={12}>12. Sınıf</option>
+                </select>
+              </div>
               <div className="field">
                 <label className="field-label">Kapasite:</label>
                 <input

@@ -17,6 +17,7 @@ import {
   FaSignOutAlt,
   FaUsers,
   FaChalkboardTeacher,
+  FaBook,
   FaGlobe,
   FaTrophy,
   FaBriefcase,
@@ -145,6 +146,15 @@ export function Navbar({
   const handleTeacherPanelClick = () => {
     if (userRole === 'teacher') {
       setActiveTab('teacher-panel');
+    } else {
+      alert('Bu alana sadece öğretmenler erişebilir.');
+    }
+    closeAll();
+  };
+
+  const handleCurriculumClick = () => {
+    if (userRole === 'teacher') {
+      setActiveTab('mufredat');
     } else {
       alert('Bu alana sadece öğretmenler erişebilir.');
     }
@@ -359,6 +369,17 @@ export function Navbar({
               Öğretmen
             </button>
 
+            {userRole === 'teacher' && (
+              <button
+                className="nav-link hide-mobile"
+                onClick={handleCurriculumClick}
+                title="Müfredat Takibi"
+              >
+                <FaBook style={{ fontSize: '16px' }} />
+                Müfredat
+              </button>
+            )}
+
             {onToggleTheme && (
               <button
                 className="theme-toggle"
@@ -524,6 +545,13 @@ export function Navbar({
                   <FaChalkboardTeacher style={{ fontSize: '18px' }} />
                   Öğretmen Paneli
                 </button>
+
+                {userRole === 'teacher' && (
+                  <button className="nav-mobile-link" onClick={handleCurriculumClick}>
+                    <FaBook style={{ fontSize: '18px' }} />
+                    Müfredat Takibi
+                  </button>
+                )}
 
                 {user ? (
                   userItems.map((item, idx) =>
