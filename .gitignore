@@ -10,3 +10,7 @@ build/
 .env
 .env.local
 .env.*.local
+
+# Projeyle alakasız kişisel dosyalar / veri setleri
+src/Camera Roll/
+src/valid/
