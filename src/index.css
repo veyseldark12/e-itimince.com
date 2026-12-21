@@ -2515,7 +2515,7 @@ html[data-theme='dark'] .skeleton::after {
   color: var(--text-faint);
 }
 
-/* --- Yazdırma: yalnızca program çıktısı basılır --- */
+/* --- Yazdırma: yalnızca ders programı çıktısı basılır --- */
 @media print {
   :root {
     --surface: #ffffff;
@@ -2531,23 +2531,28 @@ html[data-theme='dark'] .skeleton::after {
     background: #ffffff;
   }
 
-  .nav-wrap,
-  .mobile-tabbar,
-  .site-footer,
-  .no-print {
-    display: none !important;
+  /* Tüm sayfayı görünmez yap, sadece ders programı çıktısını göster. */
+  body * {
+    visibility: hidden;
   }
 
-  .page-body {
-    padding: 0 !important;
-    max-width: none !important;
+  .sp-print,
+  .sp-print * {
+    visibility: visible;
   }
 
+  /* Program çıktısını sayfanın en üstüne yerleştir ve tüm genişliği kaplasın. */
   .sp-print {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
     border: none;
     border-radius: 0;
     box-shadow: none;
-    padding: 0;
+    background: #ffffff;
   }
 
   .sp-week {
