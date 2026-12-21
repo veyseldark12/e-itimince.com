@@ -8,7 +8,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { CURRICULUM, SUBJECTS_BY_GRADE } from '../data/curriculum';
-import { FaCalendarAlt, FaPrint, FaBan, FaBullseye } from 'react-icons/fa';
+import { FaCalendarAlt, FaPrint, FaBan, FaBullseye, FaPlus, FaTimes, FaStickyNote } from 'react-icons/fa';
 
 const GRADES = [9, 10, 11, 12];
 
@@ -222,7 +222,8 @@ const subjectColor = (subject) => SUBJECT_COLORS[subject] || '#64748b';
 // Program verilerini alıp bağımsız, güzel tasarlanmış bir HTML şablonuna
 // dönüştürür ve yeni bir pencerede açarak yazdırma penceresini tetikler.
 // Bu sayede PDF, sayfanın ekran görüntüsü değil; temiz, şık bir belgedir.
-const openPrintTemplate = ({ studentName, grade, startObj, endObj, hollandType, program }) => {
+const openPrintTemplate = ({ studentName, grade, startObj, endObj, hollandType, program, extraNotes }) => {
+  const notesByDate = extraNotes || {};
   const hollandLabel = hollandType ? `${hollandTypeName(hollandType)} (${hollandType})` : null;
 
   const weeksHtml = program.map((week) => {
@@ -238,13 +239,25 @@ const openPrintTemplate = ({ studentName, grade, startObj, endObj, hollandType, 
         `;
       }).join('');
 
+      // O güne eklenmiş özel notlar (öğretmen notları)
+      const dayNotes = notesByDate[toDateInputValue(day.date)] || [];
+      const notesHtml = dayNotes
+        .map(
+          (n) => `
+          <div class="day-note">
+            <span class="note-icon">📌</span>${escapeHtml(n.text)}
+          </div>
+        `
+        )
+        .join('');
+
       return `
         <div class="day-card ${day.isRest ? 'rest' : ''}">
           <div class="day-head">
             <span class="day-name">${escapeHtml(day.weekday)}</span>
             <span class="day-date">${formatTr(day.date)}</span>
           </div>
-          <div class="day-body">${itemsHtml}</div>
+          <div class="day-body">${itemsHtml}${notesHtml}</div>
         </div>
       `;
     }).join('');
@@ -305,6 +318,19 @@ const openPrintTemplate = ({ studentName, grade, startObj, endObj, hollandType, 
   .day-item.career .subject-tag { background: #8b5cf6 !important; }
   .day-item ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: #334155; }
   .day-item li { margin-bottom: 2px; }
+  .day-note {
+    margin-top: 8px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    color: #92400e;
+    line-height: 1.5;
+    font-weight: 600;
+  }
+  .day-note .note-icon { margin-right: 6px; }
   .footer { text-align: center; font-size: 11px; color: #94a3b8; padding: 18px 40px 30px; border-top: 1px solid #e2e8f0; margin-top: 10px; }
   @media print {
     body { background: #fff; }
@@ -381,6 +407,11 @@ export function StudyProgramView({
   const [startDate, setStartDate] = useState(initialStartDate || toDateInputValue(new Date()));
   const [weeks, setWeeks] = useState(initialWeeks || 1);
 
+  // Öğretmenin özel olarak eklediği notlar: { 'YYYY-MM-DD': [{ id, text }] }
+  const [extraNotes, setExtraNotes] = useState({});
+  const [selectedNoteDate, setSelectedNoteDate] = useState('');
+  const [newNoteText, setNewNoteText] = useState('');
+
   const startObj = parseDateInput(startDate);
   const yearFraction = useMemo(() => getSchoolYearFraction(startObj), [startDate]);
 
@@ -391,6 +422,35 @@ export function StudyProgramView({
 
   const lastWeek = program[program.length - 1];
   const endObj = lastWeek ? lastWeek.days[lastWeek.days.length - 1].date : startObj;
+
+  // Programdaki tüm günleri tarih anahtarıyla listeler (özel not seçimi için).
+  const allDays = useMemo(() => {
+    const days = [];
+    program.forEach((w) => w.days.forEach((d) => days.push(d)));
+    return days;
+  }, [program]);
+
+  const dateKey = (date) => toDateInputValue(date);
+
+  const addExtraNote = () => {
+    if (!selectedNoteDate || !newNoteText.trim()) return;
+    const key = selectedNoteDate;
+    setExtraNotes((prev) => ({
+      ...prev,
+      [key]: [...(prev[key] || []), { id: Date.now(), text: newNoteText.trim() }],
+    }));
+    setNewNoteText('');
+  };
+
+  const removeExtraNote = (dateKeyToRemove, noteId) => {
+    setExtraNotes((prev) => {
+      const list = (prev[dateKeyToRemove] || []).filter((n) => n.id !== noteId);
+      const next = { ...prev };
+      if (list.length === 0) delete next[dateKeyToRemove];
+      else next[dateKeyToRemove] = list;
+      return next;
+    });
+  };
 
   const isUnauthorized = userRole !== undefined && userRole !== 'teacher';
 
@@ -473,12 +533,115 @@ export function StudyProgramView({
           </div>
         </div>
 
+        {/* Öğretmenin istediği güne özel not/ek görev ekleyebildiği alan */}
+        <div className="panel mb-16">
+          <div className="flex-between" style={{ marginBottom: 10 }}>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              <FaStickyNote style={{ color: 'var(--amber)', marginRight: 6 }} />
+              Özel Not / Ek Görev Ekle
+            </h3>
+            <span className="text-muted text-sm">Otomatik programa ek olarak istediğiniz güne not bırakabilirsiniz</span>
+          </div>
+
+          {allDays.length === 0 ? (
+            <p className="text-muted text-sm">Önce bir program oluşturun.</p>
+          ) : (
+            <div className="grid-auto grid-3" style={{ alignItems: 'end' }}>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label className="field-label">Gün Seçin</label>
+                <select
+                  value={selectedNoteDate}
+                  onChange={(e) => setSelectedNoteDate(e.target.value)}
+                >
+                  <option value="">— Gün seçin —</option>
+                  {allDays.map((day) => (
+                    <option key={dateKey(day.date)} value={dateKey(day.date)}>
+                      {day.weekday} {formatTr(day.date)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="field" style={{ marginBottom: 0, gridColumn: 'span 2' }}>
+                <label className="field-label">Not / Görev</label>
+                <textarea
+                  placeholder="örn: Bu gün matematikten 20 soru çöz"
+                  value={newNoteText}
+                  onChange={(e) => setNewNoteText(e.target.value)}
+                  rows={2}
+                  style={{ resize: 'vertical' }}
+                />
+              </div>
+            </div>
+          )}
+
+          {allDays.length > 0 && (
+            <button
+              className="btn btn-primary"
+              style={{ marginTop: 10 }}
+              onClick={addExtraNote}
+              disabled={!selectedNoteDate || !newNoteText.trim()}
+            >
+              <FaPlus /> Notu Ekle
+            </button>
+          )}
+
+          {/* Eklenen notların listesi */}
+          {Object.keys(extraNotes).length > 0 && (
+            <div className="sp-notes-list" style={{ marginTop: 14 }}>
+              {Object.entries(extraNotes).map(([key, notes]) => {
+                const dayObj = allDays.find((d) => dateKey(d.date) === key);
+                const label = dayObj ? `${dayObj.weekday} ${formatTr(dayObj.date)}` : key;
+                return (
+                  <div key={key} className="sp-note-group" style={{ marginBottom: 10 }}>
+                    <div className="text-sm" style={{ fontWeight: 700, marginBottom: 4 }}>
+                      {label}
+                    </div>
+                    {notes.map((n) => (
+                      <div
+                        key={n.id}
+                        className="sp-note"
+                        style={{
+                          display: 'flex',
+                          justifyContent: 'space-between',
+                          alignItems: 'flex-start',
+                          gap: 8,
+                          background: '#fffbeb',
+                          border: '1px solid #fcd34d',
+                          borderRadius: 8,
+                          padding: '6px 10px',
+                          marginBottom: 4,
+                        }}
+                      >
+                        <span style={{ fontSize: 13, color: '#92400e' }}>{n.text}</span>
+                        <button
+                          type="button"
+                          onClick={() => removeExtraNote(key, n.id)}
+                          style={{
+                            border: 'none',
+                            background: 'transparent',
+                            cursor: 'pointer',
+                            color: '#b91c1c',
+                            padding: 2,
+                          }}
+                          title="Notu sil"
+                        >
+                          <FaTimes />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <div className="flex-between mb-16" style={{ gap: 12, flexWrap: 'wrap' }}>
           <p className="text-muted text-sm" style={{ margin: 0 }}>
             Program {formatTr(startObj)} – {formatTr(endObj)} tarihleri arası için oluşturuldu.
             {' '}Müfredat yılın %{Math.round(yearFraction * 100)} oranından başlıyor.
           </p>
-          <button className="btn btn-primary" onClick={() => openPrintTemplate({ studentName, grade, startObj, endObj, hollandType, program })}>
+          <button className="btn btn-primary" onClick={() => openPrintTemplate({ studentName, grade, startObj, endObj, hollandType, program, extraNotes })}>
             <FaPrint /> PDF Olarak Kaydet / Yazdır
           </button>
         </div>
@@ -525,6 +688,19 @@ export function StudyProgramView({
                               <li key={t.topic}>{t.topic}</li>
                             ))}
                           </ul>
+                        </div>
+                      ))}
+                      {extraNotes[dateKey(day.date)]?.map((n) => (
+                        <div key={n.id} className="sp-note" style={{
+                          marginTop: 6,
+                          background: '#fffbeb',
+                          border: '1px solid #fcd34d',
+                          borderRadius: 6,
+                          padding: '4px 8px',
+                          fontSize: 12,
+                          color: '#92400e',
+                        }}>
+                          <FaStickyNote style={{ marginRight: 4 }} />{n.text}
                         </div>
                       ))}
                     </td>
