@@ -203,6 +203,168 @@ function buildProgram(grade, startDate, weeks, yearFraction, hollandType) {
   return weekGroups;
 }
 
+// Ders renk paleti (her ders için farklı bir vurgu rengi).
+const SUBJECT_COLORS = {
+  'Matematik': '#f97316',
+  'Fizik': '#3b82f6',
+  'Kimya': '#10b981',
+  'Biyoloji': '#22c55e',
+  'Türk Dili ve Edebiyatı': '#8b5cf6',
+  'Tarih': '#a16207',
+  'Coğrafya': '#0ea5e9',
+  'İngilizce': '#ec4899',
+  'Din Kültürü': '#14b8a6',
+  'Felsefe': '#6366f1',
+};
+
+const subjectColor = (subject) => SUBJECT_COLORS[subject] || '#64748b';
+
+// Program verilerini alıp bağımsız, güzel tasarlanmış bir HTML şablonuna
+// dönüştürür ve yeni bir pencerede açarak yazdırma penceresini tetikler.
+// Bu sayede PDF, sayfanın ekran görüntüsü değil; temiz, şık bir belgedir.
+const openPrintTemplate = ({ studentName, grade, startObj, endObj, hollandType, program }) => {
+  const hollandLabel = hollandType ? `${hollandTypeName(hollandType)} (${hollandType})` : null;
+
+  const weeksHtml = program.map((week) => {
+    const daysHtml = week.days.map((day) => {
+      const itemsHtml = day.items.map((item) => {
+        const color = subjectColor(item.subject);
+        const topicsHtml = item.topics.map((t) => `<li>${escapeHtml(t.topic)}</li>`).join('');
+        return `
+          <div class="day-item ${item.isCareer ? 'career' : ''}">
+            <span class="subject-tag" style="background:${color}">${escapeHtml(item.subject)}</span>
+            <ul>${topicsHtml}</ul>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="day-card ${day.isRest ? 'rest' : ''}">
+          <div class="day-head">
+            <span class="day-name">${escapeHtml(day.weekday)}</span>
+            <span class="day-date">${formatTr(day.date)}</span>
+          </div>
+          <div class="day-body">${itemsHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <section class="week">
+        <h2 class="week-title"><span>${week.index}. Hafta</span></h2>
+        <div class="days-grid">${daysHtml}</div>
+      </section>
+    `;
+  }).join('');
+
+  const html = `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<title>Ders Çalışma Programı - ${escapeHtml(studentName || 'Öğrenci')}</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #f1f5f9;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    max-width: 880px;
+    margin: 0 auto;
+    background: #fff;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+  }
+  .header {
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: #fff;
+    padding: 36px 40px;
+    border-radius: 0 0 28px 28px;
+  }
+  .brand { font-size: 13px; letter-spacing: 2px; opacity: 0.9; font-weight: 700; text-transform: uppercase; }
+  .title { font-size: 30px; font-weight: 800; margin: 6px 0 16px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; }
+  .meta span strong { opacity: 0.85; margin-right: 4px; font-weight: 600; }
+  .meta .chip { background: rgba(255,255,255,0.18); padding: 3px 10px; border-radius: 999px; }
+  .body { padding: 28px 40px 40px; }
+  .week { margin-bottom: 32px; }
+  .week-title { margin: 0 0 14px; font-size: 18px; font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+  .week-title span { background: #f97316; color: #fff; padding: 4px 14px; border-radius: 999px; font-size: 14px; }
+  .days-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .day-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; break-inside: avoid; }
+  .day-card.rest { background: #fef3c7; border-color: #fcd34d; }
+  .day-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0; }
+  .day-name { font-weight: 800; font-size: 14px; color: #1e293b; text-transform: capitalize; }
+  .day-date { font-size: 12px; color: #64748b; font-weight: 600; }
+  .day-item { margin-bottom: 10px; }
+  .day-item:last-child { margin-bottom: 0; }
+  .subject-tag { display: inline-block; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 999px; margin-bottom: 4px; }
+  .day-item.career .subject-tag { background: #8b5cf6 !important; }
+  .day-item ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.5; color: #334155; }
+  .day-item li { margin-bottom: 2px; }
+  .footer { text-align: center; font-size: 11px; color: #94a3b8; padding: 18px 40px 30px; border-top: 1px solid #e2e8f0; margin-top: 10px; }
+  @media print {
+    body { background: #fff; }
+    .page { box-shadow: none; max-width: 100%; }
+    .day-card { break-inside: avoid; }
+    @page { margin: 10mm; size: A4; }
+  }
+  @media (max-width: 640px) {
+    .days-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="header">
+      <div class="brand">eğitimince.com</div>
+      <h1 class="title">Ders Çalışma Programı</h1>
+      <div class="meta">
+        <span><strong>Öğrenci:</strong> ${escapeHtml(studentName || '—')}</span>
+        <span class="chip"><strong>Sınıf:</strong> ${grade}. Sınıf</span>
+        <span><strong>Dönem:</strong> ${formatTr(startObj)} – ${formatTr(endObj)}</span>
+        ${hollandLabel ? `<span class="chip"><strong>Kariyer:</strong> ${hollandLabel}</span>` : ''}
+      </div>
+    </div>
+    <div class="body">
+      ${weeksHtml}
+    </div>
+    <div class="footer">
+      Bu program eğitimince.com tarafından MEB Türkiye Yüzyılı Maarif Modeli müfredatına göre ve yılın ilgili döneminden başlayarak otomatik oluşturulmuştur.
+      ${hollandType ? ' Kariyer adımları öğrencinin Holland kariyer testi sonucuna göre özelleştirilmiştir.' : ''}
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const win = window.open('', '_blank', 'width=900,height=1000');
+  if (!win) {
+    alert('Yeni pencere açılamadı. Lütfen açılır pencerelere izin verin.');
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  // Pencere yüklendikten sonra yazdırma penceresini aç.
+  win.onload = () => {
+    setTimeout(() => {
+      win.focus();
+      win.print();
+    }, 400);
+  };
+};
+
+const escapeHtml = (str) =>
+  String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export function StudyProgramView({
   userRole,
   // Aşağıdaki prop'lar öğretmen panelinden kontrollü olarak verilebilir.
@@ -316,7 +478,7 @@ export function StudyProgramView({
             Program {formatTr(startObj)} – {formatTr(endObj)} tarihleri arası için oluşturuldu.
             {' '}Müfredat yılın %{Math.round(yearFraction * 100)} oranından başlıyor.
           </p>
-          <button className="btn btn-primary" onClick={() => window.print()}>
+          <button className="btn btn-primary" onClick={() => openPrintTemplate({ studentName, grade, startObj, endObj, hollandType, program })}>
             <FaPrint /> PDF Olarak Kaydet / Yazdır
           </button>
         </div>
