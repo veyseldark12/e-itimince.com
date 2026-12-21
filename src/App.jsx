@@ -26,7 +26,6 @@ import { QuizView } from './views/QuizView';
 import { PuanHesaplamaView } from './views/PuanHesaplamaView';
 import { HollandTestView } from './views/HollandTestView';
 import { TeacherPanelView } from './views/TeacherPanelView';
-import { StudyProgramView } from './views/StudyProgramView';
 import { StudentProfileView } from './views/StudentProfileView';
 import { StudentClassView } from './views/StudentClassView';
 import { QSRankingsView } from './views/QSRankingsView';
@@ -54,7 +53,6 @@ const TAB_KEYS = [
   'tuma-rankings',
   'employment',
   'teacher-panel',
-  'ders-programi',
   'student-profile',
   'my-class',
 ];
@@ -478,7 +476,6 @@ export default function App() {
         {activeTab === 'teacher-panel' && (
           <TeacherPanelView userRole={userRole} allDepartments={allDepartments} />
         )}
-        {activeTab === 'ders-programi' && <StudyProgramView userRole={userRole} />}
       </div>
 
       <MobileTabBar

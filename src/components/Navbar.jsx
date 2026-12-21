@@ -17,7 +17,6 @@ import {
   FaSignOutAlt,
   FaUsers,
   FaChalkboardTeacher,
-  FaCalendarAlt,
   FaGlobe,
   FaTrophy,
   FaBriefcase,
@@ -148,15 +147,6 @@ export function Navbar({
       setActiveTab('teacher-panel');
     } else {
       alert('Bu alana sadece öğretmenler erişebilir.');
-    }
-    closeAll();
-  };
-
-  const handleStudyProgramClick = () => {
-    if (userRole === 'teacher') {
-      setActiveTab('ders-programi');
-    } else {
-      alert('Bu alana sadece rehber (PDR) / öğretmenler erişebilir.');
     }
     closeAll();
   };
@@ -369,17 +359,6 @@ export function Navbar({
               Öğretmen
             </button>
 
-            {userRole === 'teacher' && (
-              <button
-                className="nav-link hide-mobile"
-                onClick={handleStudyProgramClick}
-                title="Ders Çalışma Programı"
-              >
-                <FaCalendarAlt style={{ fontSize: '16px' }} />
-                Ders Programı
-              </button>
-            )}
-
             {onToggleTheme && (
               <button
                 className="theme-toggle"
@@ -545,13 +524,6 @@ export function Navbar({
                   <FaChalkboardTeacher style={{ fontSize: '18px' }} />
                   Öğretmen Paneli
                 </button>
-
-                {userRole === 'teacher' && (
-                  <button className="nav-mobile-link" onClick={handleStudyProgramClick}>
-                    <FaCalendarAlt style={{ fontSize: '18px' }} />
-                    Ders Çalışma Programı
-                  </button>
-                )}
 
                 {user ? (
                   userItems.map((item, idx) =>

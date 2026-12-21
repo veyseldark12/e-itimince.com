@@ -2494,6 +2494,10 @@ html[data-theme='dark'] .skeleton::after {
   margin-bottom: 3px;
 }
 
+.sp-subject-career {
+  color: var(--accent);
+}
+
 .sp-topics {
   margin: 2px 0 0;
   padding-left: 18px;

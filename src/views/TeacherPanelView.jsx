@@ -5,12 +5,14 @@ import * as XLSX from 'xlsx';
 import { supabase } from '../lib/supabaseClient';
 import { PROFESSIONS_DATABASE } from '../constants/professionsData';
 import { PageHeader } from '../components/PageHeader';
+import { StudyProgramView } from './StudyProgramView';
 import {
   FaArrowDown,
   FaArrowUp,
   FaBan,
   FaBook,
   FaBullhorn,
+  FaCalendarAlt,
   FaBullseye,
   FaChalkboardTeacher,
   FaChartBar,
@@ -167,6 +169,9 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
   const [announcementTarget, setAnnouncementTarget] = useState('class');
   const [sendingAnnouncement, setSendingAnnouncement] = useState(false);
 
+  // Ders programı oluşturucu state'leri
+  const [programStudentId, setProgramStudentId] = useState('');
+
   // Yeni Sınıf Form State'leri
   const [newClassName, setNewClassName] = useState('');
   const [schoolName, setSchoolName] = useState('');
@@ -251,6 +256,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
     setStudentNotes([]);
     setFavDraft([]);
     setFavSearch('');
+    setProgramStudentId('');
 
     // Sınıftaki tüm öğrencilerin test verilerini (tercih listesi + Holland) çek
     const ids = list.map((s) => s.id);
@@ -1102,6 +1108,51 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
                   <FaBullhorn /> {sendingAnnouncement ? 'Gönderiliyor...' : 'Gönder'}
                 </button>
               </div>
+
+              {/* Ders Çalışma Programı Oluşturucu (PDR aracı) */}
+              {(() => {
+                const cls = classes.find((c) => c.id === selectedClass);
+                const classGrade = cls?.grade || 9;
+                const programStudent = students.find((s) => s.id === programStudentId) || null;
+                const programHolland = classStudentData.find(
+                  (r) => r.student_id === programStudentId
+                )?.holland_result?.top1 || null;
+
+                return (
+                  <div className="panel">
+                    <h4 className="panel-title"><FaCalendarAlt /> Ders Çalışma Programı Oluştur</h4>
+                    <p className="text-muted text-sm">
+                      Seçtiğiniz öğrencinin sınıf düzeyi ({classGrade}. sınıf) ve başlangıç
+                      tarihine göre MEB müfredatından otomatik program üretilir. Öğrenci Holland
+                      kariyer testini çözmüşse, programa kişiselleştirilmiş kariyer adımları da eklenir.
+                    </p>
+
+                    <div className="field mt-8">
+                      <label className="field-label">Öğrenci Seçin (kariyer adımları için)</label>
+                      <select
+                        value={programStudentId}
+                        onChange={(e) => setProgramStudentId(e.target.value)}
+                      >
+                        <option value="">-- Sınıf geneli (kariyer adımı yok) --</option>
+                        {students.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name || s.email}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="mt-16">
+                      <StudyProgramView
+                        embedded
+                        initialGrade={classGrade}
+                        initialStudentName={programStudent?.name || ''}
+                        hollandType={programHolland}
+                      />
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           ) : (
             <div className="empty-state">
