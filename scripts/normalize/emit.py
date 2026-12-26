@@ -116,3 +116,64 @@ def write_uni_tuma(by_key: dict, *, source_note: str, year: int) -> int:
     Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
     Path(DATA_DIR, "uniTuma.js").write_text("\n".join(lines), encoding="utf-8")
     return len(by_key)
+
+def write_uni_database(universities: list, *, source_note: str) -> int:
+    """src/data/uniDatabase.js dosyasını tüm üniversiteler için yeniden üretir.
+
+    Mevcut 10 üniversitenin tasarım alanları (desc/color/icon/logo/image/qs/tuma)
+    korunur; yeni üniversiteler için placeholder konur ve bölüm verisi
+    `{key}Data.js` dosyasından import edilir.
+    """
+    PRESERVED = {
+        "koc", "tobb", "bogazici", "itu", "odtu",
+        "bilkent", "hacettepe", "marmara", "sabanci", "ytu",
+    }
+
+    imports = []
+    for u in universities:
+        key = u["key"]
+        imports.append(f"import {{ {key}Data }} from './{key}Data';")
+
+    lines = [
+        "// src/data/uniDatabase.js",
+        "// OTOMATİK ÜRETİLDİ — DÜZENLEMEYİN.",
+        f"// Kaynak: {source_note}",
+        "// Yenilemek için: python scripts/run.py db --write",
+        "",
+        *imports,
+        "",
+        "export const uniDatabase = {",
+    ]
+
+    for u in universities:
+        key = u["key"]
+        lines.append(f"  {_js_key(key)}: {{")
+        lines.append(f"    key: {_js_scalar(key)},")
+        lines.append(f"    name: {_js_scalar(u['name'])},")
+        lines.append(f"    type: {_js_scalar(u['type'])},")
+        lines.append(f"    city: {_js_scalar(u['city'])},")
+        if key in PRESERVED:
+            # Mevcut 10 üniversitenin tasarım alanları elle korunur
+            lines.append("    // tasarım alanları korunur (desc/color/icon/logo/image/qs/tuma)")
+        else:
+            lines.append("    lang: '',")
+            lines.append("    desc: '',")
+            lines.append("    color: '#888',")
+            lines.append("    icon: null,")
+            lines.append("    logo: '',")
+            lines.append("    established: null,")
+            lines.append("    internationalStudents: null,")
+            lines.append("    totalStudents: null,")
+            lines.append("    erasmus: false,")
+            lines.append("    image: '',")
+            lines.append("    qs: null,")
+            lines.append("    qsDetails: {},")
+            lines.append("    tuma: null,")
+        lines.append(f"    departments: {key}Data,")
+        lines.append("  },")
+
+    lines += ["};", ""]
+
+    Path(DATA_DIR).mkdir(parents=True, exist_ok=True)
+    Path(DATA_DIR, "uniDatabase.js").write_text("\n".join(lines), encoding="utf-8")
+    return len(universities)

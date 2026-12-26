@@ -14,6 +14,16 @@ import {
 } from 'react-icons/fa';
 
 import { uniTuma } from './uniTuma';
+import { kocData } from './kocData';
+import { tobbData } from './tobbData';
+import { bogaziciData } from './bogaziciData';
+import { ituData } from './ituData';
+import { odtuData } from './odtuData';
+import { bilkentData } from './bilkentData';
+import { hacettepeData } from './hacettepeData';
+import { marmaraData } from './marmaraData';
+import { sabanciData } from './sabanciData';
+import { ytuData } from './ytuData';
 
 export const uniDatabase = {
   // ===============================
@@ -61,7 +71,7 @@ export const uniDatabase = {
       'Kimya': '501-550',
     },
     tuma: uniTuma.koc,
-    departments: []
+    departments: kocData
   },
 
   // ===============================
@@ -85,7 +95,7 @@ export const uniDatabase = {
     qs: null,
     qsDetails: {},
     tuma: uniTuma.tobb,
-    departments: []
+    departments: tobbData
   },
 
   // ===============================
@@ -132,7 +142,7 @@ export const uniDatabase = {
       'Fizik ve Astronomi': '451-500',
     },
     tuma: uniTuma.bogazici,
-    departments: []
+    departments: bogaziciData
   },
 
   // ===============================
@@ -181,7 +191,7 @@ export const uniDatabase = {
       'Sosyal Bilimler ve Yönetim': 353,
     },
     tuma: uniTuma.itu,
-    departments: []
+    departments: ituData
   },
 
   // ===============================
@@ -235,7 +245,7 @@ export const uniDatabase = {
       'Muhasebe ve Finans': '301-375',
     },
     tuma: uniTuma.odtu,
-    departments: []
+    departments: odtuData
   },
 
   // ===============================
@@ -275,7 +285,7 @@ export const uniDatabase = {
       'Kimya': '601-700',
     },
     tuma: uniTuma.bilkent,
-    departments: []
+    departments: bilkentData
   },
 
   // ===============================
@@ -323,7 +333,7 @@ export const uniDatabase = {
       'Fizik ve Astronomi': '601-675',
     },
     tuma: uniTuma.hacettepe,
-    departments: []
+    departments: hacettepeData
   },
 
   // ===============================
@@ -347,7 +357,7 @@ export const uniDatabase = {
     qs: 901,
     qsDetails: {},
     tuma: uniTuma.marmara,
-    departments: []
+    departments: marmaraData
   },
 
   // ===============================
@@ -385,7 +395,7 @@ export const uniDatabase = {
       'Biyolojik Bilimler': '651-700',
     },
     tuma: uniTuma.sabanci,
-    departments: []
+    departments: sabanciData
   },
 
   // ===============================
@@ -423,6 +433,6 @@ export const uniDatabase = {
       'Ekonomi ve Ekonometri': '551-700',
     },
     tuma: uniTuma.ytu,
-    departments: []
+    departments: ytuData
   },
 };
