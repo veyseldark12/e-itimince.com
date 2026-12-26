@@ -1,451 +1,60 @@
 // src/data/kocData.js
+// OTOMATİK ÜRETİLDİ — DÜZENLEMEYİN.
+// Kaynak: miletakademi.net (ÖSYM/YÖK Atlas verisi)
+// Yenilemek için: python scripts/run.py yok --write
 
 export const kocData = [
-  // --- SAYISAL (SAY) ---
-  {
-    faculty: "Tıp Fakültesi",
-    name: "Tıp (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 6,
-    baseScore: 550.89027,
-    rank: 43
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Bilgisayar Mühendisliği (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 18,
-    baseScore: 547.69436,
-    rank: 113
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Elektrik-Elektronik Mühendisliği (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 15,
-    baseScore: 544.03130,
-    rank: 281
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Endüstri Mühendisliği (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 17,
-    baseScore: 538.55385,
-    rank: 708
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Fizik (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 7,
-    baseScore: 537.68143,
-    rank: 809
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Matematik (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 6,
-    baseScore: 535.06080,
-    rank: 1137
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Makine Mühendisliği (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 12,
-    baseScore: 534.45394,
-    rank: 1226
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Moleküler Biyoloji ve Genetik (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 6,
-    baseScore: 529.37012,
-    rank: 2045
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Kimya-Biyoloji Mühendisliği (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 5,
-    baseScore: 529.36121,
-    rank: 2047
-  },
-  {
-    faculty: "Tıp Fakültesi",
-    name: "Tıp (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 33,
-    baseScore: 529.31192,
-    rank: 2055
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Kimya (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 8,
-    baseScore: 515.29000,
-    rank: 5442
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Bilgisayar Mühendisliği (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 20,
-    baseScore: 493.73277,
-    rank: 14086
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Endüstri Mühendisliği (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 20,
-    baseScore: 484.39251,
-    rank: 19557
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Elektrik-Elektronik Mühendisliği (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 20,
-    baseScore: 480.19262,
-    rank: 22169
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Kimya-Biyoloji Mühendisliği (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 8,
-    baseScore: 469.19850,
-    rank: 30038
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Makine Mühendisliği (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 20,
-    baseScore: 457.87757,
-    rank: 39189
-  },
-  {
-    faculty: "Hemşirelik Fakültesi",
-    name: "Hemşirelik (İngilizce) (Burslu)",
-    scoreType: "SAY",
-    quota: 39,
-    baseScore: 428.00503,
-    rank: 67424
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Fizik (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 6,
-    baseScore: 416.89691,
-    rank: 79501
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Endüstri Mühendisliği (İngilizce) (Ücretli)",
-    scoreType: "SAY",
-    quota: 63,
-    baseScore: 408.90567,
-    rank: 88377
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Moleküler Biyoloji ve Genetik (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 21,
-    baseScore: 402.06354,
-    rank: 96437
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Matematik (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 8,
-    baseScore: 385.92624,
-    rank: 116919
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Bilgisayar Mühendisliği (İngilizce) (Ücretli)",
-    scoreType: "SAY",
-    quota: 63,
-    baseScore: 375.40276,
-    rank: 131607
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Kimya-Biyoloji Mühendisliği (İngilizce) (Ücretli)",
-    scoreType: "SAY",
-    quota: 23,
-    baseScore: 370.68013,
-    rank: 138563
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Makine Mühendisliği (İngilizce) (Ücretli)",
-    scoreType: "SAY",
-    quota: 32,
-    baseScore: 367.26728,
-    rank: 143885
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Elektrik-Elektronik Mühendisliği (İngilizce) (Ücretli)",
-    scoreType: "SAY",
-    quota: 59,
-    baseScore: 336.75150,
-    rank: 201956
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Kimya (İngilizce) (%50 İndirimli)",
-    scoreType: "SAY",
-    quota: 3,
-    baseScore: 283.32756,
-    rank: 378663
-  },
-
-  // --- SÖZEL (SÖZ) ---
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Tarih (İngilizce) (Burslu)",
-    scoreType: "SÖZ",
-    quota: 3,
-    baseScore: 494.56383,
-    rank: 64
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Medya ve Görsel Sanatlar (İngilizce) (Burslu)",
-    scoreType: "SÖZ",
-    quota: 12,
-    baseScore: 482.53512,
-    rank: 126
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Arkeoloji ve Sanat Tarihi (İngilizce) (Burslu)",
-    scoreType: "SÖZ",
-    quota: 3,
-    baseScore: 476.40601,
-    rank: 182
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Arkeoloji ve Sanat Tarihi (İngilizce) (%50 İndirimli)",
-    scoreType: "SÖZ",
-    quota: 7,
-    baseScore: 359.74680,
-    rank: 41308
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Medya ve Görsel Sanatlar (İngilizce) (%50 İndirimli)",
-    scoreType: "SÖZ",
-    quota: 10,
-    baseScore: 356.81475,
-    rank: 45857
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Medya ve Görsel Sanatlar (İngilizce) (Ücretli)",
-    scoreType: "SÖZ",
-    quota: 47,
-    baseScore: 290.43697,
-    rank: 306562
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Tarih (İngilizce) (%50 İndirimli)",
-    scoreType: "SÖZ",
-    quota: 8,
-    baseScore: 283.01665,
-    rank: 360704
-  },
-
-  // --- EŞİT AĞIRLIK (EA) ---
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Ekonomi (İngilizce) (Burslu)",
-    scoreType: "EA",
-    quota: 19,
-    baseScore: 527.39628,
-    rank: 69
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "İşletme (İngilizce) (Burslu)",
-    scoreType: "EA",
-    quota: 23,
-    baseScore: 517.80171,
-    rank: 165
-  },
-  {
-    faculty: "Hukuk Fakültesi",
-    name: "Hukuk (Burslu)",
-    scoreType: "EA",
-    quota: 21,
-    baseScore: 510.78390,
-    rank: 253
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Uluslararası İlişkiler (İngilizce) (Burslu)",
-    scoreType: "EA",
-    quota: 13,
-    baseScore: 503.20504,
-    rank: 398
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Psikoloji (İngilizce) (Burslu)",
-    scoreType: "EA",
-    quota: 13,
-    baseScore: 493.81997,
-    rank: 624
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Sosyoloji (İngilizce) (Burslu)",
-    scoreType: "EA",
-    quota: 4,
-    baseScore: 493.60970,
-    rank: 631
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Felsefe (İngilizce) (Burslu)",
-    scoreType: "EA",
-    quota: 6,
-    baseScore: 477.24689,
-    rank: 1234
-  },
-  {
-    faculty: "Hukuk Fakültesi",
-    name: "Hukuk (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 10,
-    baseScore: 444.39185,
-    rank: 4210
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Ekonomi (İngilizce) (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 10,
-    baseScore: 442.05774,
-    rank: 4656
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "İşletme (İngilizce) (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 10,
-    baseScore: 429.63186,
-    rank: 8290
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Psikoloji (İngilizce) (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 10,
-    baseScore: 391.35508,
-    rank: 40701
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Uluslararası İlişkiler (İngilizce) (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 10,
-    baseScore: 383.36110,
-    rank: 52365
-  },
-  {
-    faculty: "Hukuk Fakültesi",
-    name: "Hukuk (Ücretli)",
-    scoreType: "EA",
-    quota: 92,
-    baseScore: 358.10445,
-    rank: 103861
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Sosyoloji (İngilizce) (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 8,
-    baseScore: 336.38447,
-    rank: 168867
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "İşletme (İngilizce) (Ücretli)",
-    scoreType: "EA",
-    quota: 114,
-    baseScore: 325.97843,
-    rank: 209597
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Psikoloji (İngilizce) (Ücretli)",
-    scoreType: "EA",
-    quota: 46,
-    baseScore: 307.01155,
-    rank: 304630
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Ekonomi (İngilizce) (Ücretli)",
-    scoreType: "EA",
-    quota: 80,
-    baseScore: 305.21880,
-    rank: 315106
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Uluslararası İlişkiler (İngilizce) (Ücretli)",
-    scoreType: "EA",
-    quota: 41,
-    baseScore: 299.72111,
-    rank: 350170
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Felsefe (İngilizce) (%50 İndirimli)",
-    scoreType: "EA",
-    quota: 2,
-    baseScore: 221.49209,
-    rank: 1140114
-  },
-
-  // --- YABANCI DİL (DİL) ---
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Karşılaştırmalı Edebiyat (İngilizce) (Burslu)",
-    scoreType: "DİL",
-    quota: 3,
-    baseScore: 526.13015,
-    rank: 209
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Karşılaştırmalı Edebiyat (İngilizce) (%50 İndirimli)",
-    scoreType: "DİL",
-    quota: 3,
-    baseScore: 459.32714,
-    rank: 5004
-  },
-  {
-    faculty: "İnsani Bilimler ve Edebiyat Fakültesi",
-    name: "Karşılaştırmalı Edebiyat (İngilizce) (Ücretli)",
-    scoreType: "DİL",
-    quota: 12,
-    baseScore: 174.85238,
-    rank: 137485
-  }
+  { id: 1, name: "Tıp (İngilizce) (Burslu)", type: "SAY", quota: 11, rank2026: 65, score2026: "552,85" },
+  { id: 2, name: "Ekonomi (İngilizce) (Burslu)", type: "EA", quota: 20, rank2026: 67, score2026: "533,52" },
+  { id: 3, name: "Tarih (İngilizce) (Burslu)", type: "SÖZ", quota: 4, rank2026: 99, score2026: "504,23" },
+  { id: 4, name: "Hukuk (Burslu)", type: "EA", quota: 15, rank2026: 105, score2026: "529,30" },
+  { id: 5, name: "Elektrik-Elektronik Mühendisliği (İngilizce) (Burslu)", type: "SAY", quota: 15, rank2026: 123, score2026: "550,96" },
+  { id: 6, name: "İşletme (İngilizce) (Burslu)", type: "EA", quota: 23, rank2026: 128, score2026: "526,25" },
+  { id: 7, name: "Uluslararası İlişkiler (İngilizce) (Burslu)", type: "EA", quota: 11, rank2026: 205, score2026: "520,83" },
+  { id: 8, name: "Medya ve Görsel Sanatlar (İngilizce) (Burslu)", type: "SÖZ", quota: 12, rank2026: 245, score2026: "487,93" },
+  { id: 9, name: "Arkeoloji ve Sanat Tarihi (İngilizce) (Burslu)", type: "SÖZ", quota: 3, rank2026: 303, score2026: "483,56" },
+  { id: 10, name: "Psikoloji (İngilizce) (Burslu)", type: "EA", quota: 9, rank2026: 329, score2026: "513,42" },
+  { id: 11, name: "Endüstri Mühendisliği (İngilizce) (Burslu)", type: "SAY", quota: 13, rank2026: 497, score2026: "544,90" },
+  { id: 12, name: "Sosyoloji (İngilizce) (Burslu)", type: "EA", quota: 8, rank2026: 507, score2026: "505,63" },
+  { id: 13, name: "Bilgisayar Mühendisliği (İngilizce) (Burslu)", type: "SAY", quota: 18, rank2026: 520, score2026: "544,75" },
+  { id: 14, name: "Karşılaştırmalı Edebiyat (İngilizce) (Burslu)", type: "DİL", quota: 3, rank2026: 710, score2026: "514,60" },
+  { id: 15, name: "Fizik (İngilizce) (Burslu)", type: "SAY", quota: 8, rank2026: 1163, score2026: "540,01" },
+  { id: 16, name: "Makine Mühendisliği (İngilizce) (Burslu)", type: "SAY", quota: 10, rank2026: 1231, score2026: "539,69" },
+  { id: 17, name: "Tıp (İngilizce) (%50 İndirimli)", type: "SAY", quota: 33, rank2026: 1361, score2026: "538,94" },
+  { id: 18, name: "Kimya-Biyoloji Mühendisliği (İngilizce) (Burslu)", type: "SAY", quota: 5, rank2026: 1501, score2026: "538,24" },
+  { id: 19, name: "Moleküler Biyoloji ve Genetik (İngilizce) (Burslu)", type: "SAY", quota: 7, rank2026: 1919, score2026: "536,08" },
+  { id: 20, name: "Felsefe (İngilizce) (Burslu)", type: "EA", quota: 8, rank2026: 2112, score2026: "474,47" },
+  { id: 21, name: "Matematik (İngilizce) (Burslu)", type: "SAY", quota: 7, rank2026: 2476, score2026: "533,80" },
+  { id: 22, name: "Hukuk (%50 İndirimli)", type: "EA", quota: 12, rank2026: 4141, score2026: "456,83" },
+  { id: 23, name: "İşletme (İngilizce) (%50 İndirimli)", type: "EA", quota: 10, rank2026: 4465, score2026: "454,71" },
+  { id: 24, name: "Ekonomi (İngilizce) (%50 İndirimli)", type: "EA", quota: 16, rank2026: 6268, score2026: "445,54" },
+  { id: 25, name: "Kimya (İngilizce) (Burslu)", type: "SAY", quota: 10, rank2026: 6497, score2026: "521,87" },
+  { id: 26, name: "Medya ve Görsel Sanatlar (İngilizce) (%50 İndirimli)", type: "SÖZ", quota: 10, rank2026: 7403, score2026: "417,23" },
+  { id: 27, name: "Tarih (İngilizce) (%50 İndirimli)", type: "SÖZ", quota: 4, rank2026: 10660, score2026: "408,91" },
+  { id: 28, name: "Endüstri Mühendisliği (İngilizce) (%50 İndirimli)", type: "SAY", quota: 22, rank2026: 17243, score2026: "503,37" },
+  { id: 29, name: "Uluslararası İlişkiler (İngilizce) (%50 İndirimli)", type: "EA", quota: 10, rank2026: 21178, score2026: "418,13" },
+  { id: 30, name: "Elektrik-Elektronik Mühendisliği (İngilizce) (%50 İndirimli)", type: "SAY", quota: 30, rank2026: 23273, score2026: "495,23" },
+  { id: 31, name: "Karşılaştırmalı Edebiyat (İngilizce) (%50 İndirimli)", type: "DİL", quota: 3, rank2026: 27934, score2026: "386,13" },
+  { id: 32, name: "Arkeoloji ve Sanat Tarihi (İngilizce) (%50 İndirimli)", type: "SÖZ", quota: 7, rank2026: 38531, score2026: "374,92" },
+  { id: 33, name: "Bilgisayar Mühendisliği (İngilizce) (%50 İndirimli)", type: "SAY", quota: 30, rank2026: 41535, score2026: "473,73" },
+  { id: 34, name: "Makine Mühendisliği (İngilizce) (%50 İndirimli)", type: "SAY", quota: 24, rank2026: 44391, score2026: "470,61" },
+  { id: 35, name: "Psikoloji (İngilizce) (%50 İndirimli)", type: "EA", quota: 12, rank2026: 51721, score2026: "394,24" },
+  { id: 36, name: "Hemşirelik (İngilizce) (Burslu)", type: "SAY", quota: 39, rank2026: 55118, score2026: "459,01" },
+  { id: 37, name: "Karşılaştırmalı Edebiyat (İngilizce) (Ücretli)", type: "DİL", quota: 12, rank2026: 68899, score2026: "293,68" },
+  { id: 38, name: "Fizik (İngilizce) (%50 İndirimli)", type: "SAY", quota: 5, rank2026: 68900, score2026: "444,60" },
+  { id: 39, name: "Kimya-Biyoloji Mühendisliği (İngilizce) (%50 İndirimli)", type: "SAY", quota: 11, rank2026: 69991, score2026: "443,49" },
+  { id: 40, name: "Matematik (İngilizce) (%50 İndirimli)", type: "SAY", quota: 5, rank2026: 70962, score2026: "442,45" },
+  { id: 41, name: "Sosyoloji (İngilizce) (%50 İndirimli)", type: "EA", quota: 4, rank2026: 72113, score2026: "382,60" },
+  { id: 42, name: "Moleküler Biyoloji ve Genetik (İngilizce) (%50 İndirimli)", type: "SAY", quota: 20, rank2026: 98360, score2026: "416,12" },
+  { id: 43, name: "Endüstri Mühendisliği (İngilizce) (Ücretli)", type: "SAY", quota: 63, rank2026: 99562, score2026: "414,99" },
+  { id: 44, name: "Makine Mühendisliği (İngilizce) (Ücretli)", type: "SAY", quota: 30, rank2026: 139740, score2026: "382,26" },
+  { id: 45, name: "Kimya-Biyoloji Mühendisliği (İngilizce) (Ücretli)", type: "SAY", quota: 20, rank2026: 145634, score2026: "378,07" },
+  { id: 46, name: "Bilgisayar Mühendisliği (İngilizce) (Ücretli)", type: "SAY", quota: 48, rank2026: 181764, score2026: "355,18" },
+  { id: 47, name: "Elektrik-Elektronik Mühendisliği (İngilizce) (Ücretli)", type: "SAY", quota: 44, rank2026: 183762, score2026: "354,06" },
+  { id: 48, name: "İşletme (İngilizce) (Ücretli)", type: "EA", quota: 110, rank2026: 211381, score2026: "331,07" },
+  { id: 49, name: "Ekonomi (İngilizce) (Ücretli)", type: "EA", quota: 72, rank2026: 289342, score2026: "313,52" },
+  { id: 50, name: "Medya ve Görsel Sanatlar (İngilizce) (Ücretli)", type: "SÖZ", quota: 37, rank2026: 313619, score2026: "293,18" },
+  { id: 51, name: "Psikoloji (İngilizce) (Ücretli)", type: "EA", quota: 38, rank2026: 367078, score2026: "299,58" },
+  { id: 52, name: "Uluslararası İlişkiler (İngilizce) (Ücretli)", type: "EA", quota: 33, rank2026: 369039, score2026: "299,25" },
+  { id: 53, name: "Hukuk (Ücretli)", type: "EA", quota: 59, rank2026: "Dolmadı", score2026: "Dolmadı" },
 ];

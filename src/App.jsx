@@ -345,8 +345,8 @@ export default function App() {
       const name = item.name || '';
       const type = item.type || item.scoreType || 'SAY';
       const quota = item.quota || '-';
-      const rank2025 = item.rank2025 ?? item.rank ?? '-';
-      const score2025 = item.score2025 ?? item.baseScore ?? '-';
+      const rank2026 = item.rank2026 ?? item.rank ?? '-';
+      const score2026 = item.score2026 ?? item.baseScore ?? '-';
       const faculty = item.faculty || 'Fakülte Belirtilmemiş';
       let lang = 'Belirtilmemiş';
       if (name.toLowerCase().includes('ingilizce') || name.toLowerCase().includes('english')) {
@@ -357,7 +357,7 @@ export default function App() {
         lang = '%100 Türkçe';
       }
       const description = `${faculty} - ${lang}`;
-      return { id, name, type, quota, rank2025, score2025, faculty, lang, description, uniKey, uniName };
+      return { id, name, type, quota, rank2026, score2026, faculty, lang, description, uniKey, uniName };
     });
   };
 

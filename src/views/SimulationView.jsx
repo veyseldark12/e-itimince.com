@@ -98,8 +98,8 @@ export function SimulationView({
         const hasRank = (minRank !== '' && minRank !== undefined && !isNaN(minRank)) || (maxRank !== '' && maxRank !== undefined && !isNaN(maxRank));
         if (!hasRank) return true;
 
-        const rank = Number(d.rank2025);
-        if (isNaN(rank) || d.rank2025 === '-') return false;
+        const rank = Number(d.rank2026);
+        if (isNaN(rank) || d.rank2026 === '-') return false;
         const minR = minRank !== '' && minRank !== undefined ? Number(minRank) : 1;
         const maxR = maxRank !== '' && maxRank !== undefined ? Number(maxRank) : Infinity;
         if (rank < minR || rank > maxR) return false;
@@ -107,7 +107,7 @@ export function SimulationView({
         const hasScore = (minScore !== '' && minScore !== undefined) || (maxScore !== '' && maxScore !== undefined);
         if (!hasScore) return true;
 
-        const scoreVal = d.score2025 && d.score2025 !== '-' ? parseFloat(String(d.score2025).replace(',', '.')) : NaN;
+        const scoreVal = d.score2026 && d.score2026 !== '-' ? parseFloat(String(d.score2026).replace(',', '.')) : NaN;
         if (isNaN(scoreVal)) return false;
         const minS = minScore !== '' && minScore !== undefined ? Number(minScore) : 0;
         const maxS = maxScore !== '' && maxScore !== undefined ? Number(maxScore) : 1000;
@@ -119,12 +119,12 @@ export function SimulationView({
     .filter((d) => simFilterType === 'ALL' || d.type === simFilterType)
     .sort((a, b) => {
       if (searchMode === 'rank') {
-        const rankA = Number(a.rank2025);
-        const rankB = Number(b.rank2025);
+        const rankA = Number(a.rank2026);
+        const rankB = Number(b.rank2026);
         return (isNaN(rankA) ? Infinity : rankA) - (isNaN(rankB) ? Infinity : rankB);
       } else {
-        const scoreA = a.score2025 && a.score2025 !== '-' ? parseFloat(String(a.score2025).replace(',', '.')) : -1;
-        const scoreB = b.score2025 && b.score2025 !== '-' ? parseFloat(String(b.score2025).replace(',', '.')) : -1;
+        const scoreA = a.score2026 && a.score2026 !== '-' ? parseFloat(String(a.score2026).replace(',', '.')) : -1;
+        const scoreB = b.score2026 && b.score2026 !== '-' ? parseFloat(String(b.score2026).replace(',', '.')) : -1;
         return scoreB - scoreA;
       }
     });
@@ -144,8 +144,8 @@ export function SimulationView({
         'Bölüm Adı': dept.name || '',
         'Puan Türü': dept.type || '',
         'Kontenjan': dept.quota || '-',
-        'Sıralama (2025)': dept.rank2025 || '-',
-        'Puan (2025)': dept.score2025 || '-',
+        'Sıralama (2026)': dept.rank2026 || '-',
+        'Puan (2026)': dept.score2026 || '-',
         'QS Subject': subjectRank ? `#${subjectRank}` : '-',
         'TÜMA': tumaRank ? `#${tumaRank}` : '-',
         'İstihdam Oranı': employment?.rate ? `%${employment.rate.toFixed(1)}` : '-',
@@ -164,7 +164,7 @@ export function SimulationView({
   
   // En düşük ve en yüksek sıralama
   const ranks = filtered
-    .map(d => Number(d.rank2025))
+    .map(d => Number(d.rank2026))
     .filter(r => !isNaN(r) && r > 0);
   const minRankFound = ranks.length > 0 ? Math.min(...ranks) : null;
   const maxRankFound = ranks.length > 0 ? Math.max(...ranks) : null;
@@ -368,8 +368,8 @@ export function SimulationView({
               </thead>
               <tbody>
                 {filtered.map((dept, index) => {
-                  const rank = dept.rank2025 !== '-' && !isNaN(Number(dept.rank2025)) ? Number(dept.rank2025).toLocaleString('tr-TR') : dept.rank2025;
-                  const score = dept.score2025 !== '-' && dept.score2025 ? dept.score2025 : '-';
+                  const rank = dept.rank2026 !== '-' && !isNaN(Number(dept.rank2026)) ? Number(dept.rank2026).toLocaleString('tr-TR') : dept.rank2026;
+                  const score = dept.score2026 !== '-' && dept.score2026 ? dept.score2026 : '-';
                   const uni = Object.values(uniDatabase).find((u) => u.key === dept.uniKey);
                   const isComp = compareList.some((d) => d.id === dept.id);
 

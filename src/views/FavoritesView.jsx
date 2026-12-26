@@ -58,7 +58,7 @@ export function FavoritesView({ favorites, allDepartments, toggleFavorite }) {
 
               <div className="flex-wrap mb-16">
                 <span className="tag">{dept.type}</span>
-                <span className="tag">Sıra: {dept.rank2025}</span>
+                <span className="tag">Sıra: {dept.rank2026}</span>
                 <span className="tag">Kont: {dept.quota}</span>
               </div>
 

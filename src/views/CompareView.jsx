@@ -53,8 +53,8 @@ export function CompareView({ compareList, toggleCompare }) {
                     {dept.type} • {dept.lang}
                   </div>
                   <div className="chip">
-                    <div className="stat-label">2025 Başarı Sırası</div>
-                    <span className="td-strong">{dept.rank2025}</span>
+                    <div className="stat-label">2026 Başarı Sırası</div>
+                    <span className="td-strong">{dept.rank2026}</span>
                   </div>
                   <div className="chip">
                     <div className="stat-label">Kontenjan</div>

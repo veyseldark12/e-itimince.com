@@ -1,355 +1,47 @@
 // src/data/bogaziciData.js
+// OTOMATİK ÜRETİLDİ — DÜZENLEMEYİN.
+// Kaynak: miletakademi.net (ÖSYM/YÖK Atlas verisi)
+// Yenilemek için: python scripts/run.py yok --write
 
 export const bogaziciData = [
-  // --- SAYISAL (SAY) ---
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Bilgisayar Mühendisliği (İngilizce)",
-    type: "SAY",
-    quota: 80,
-    rank2025: 1448,
-    score2025: "533,05003"
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Elektrik-Elektronik Mühendisliği (İngilizce)",
-    type: "SAY",
-    quota: 75,
-    rank2025: 1993,
-    score2025: "529,60314"
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Endüstri Mühendisliği (İngilizce)",
-    type: "SAY",
-    quota: 50,
-    rank2025: 2050,
-    score2025: "529,34885"
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Makine Mühendisliği (İngilizce)",
-    type: "SAY",
-    quota: 65,
-    rank2025: 3596,
-    score2025: "521,95467"
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "Kimya Mühendisliği (İngilizce)",
-    type: "SAY",
-    quota: 50,
-    rank2025: 7818,
-    score2025: "507,93798"
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Matematik (İngilizce)",
-    type: "SAY",
-    quota: 50,
-    rank2025: 12452,
-    score2025: "497,01412"
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "İnşaat Mühendisliği (İngilizce)",
-    type: "SAY",
-    quota: 50,
-    rank2025: 17323,
-    score2025: "487,91835"
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Fizik (İngilizce)",
-    type: "SAY",
-    quota: 50,
-    rank2025: 18856,
-    score2025: "485,48540"
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Moleküler Biyoloji ve Genetik (İngilizce)",
-    type: "SAY",
-    quota: 40,
-    rank2025: 19937,
-    score2025: "483,76894"
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Kimya (İngilizce)",
-    type: "SAY",
-    quota: 45,
-    rank2025: 26634,
-    score2025: "473,78864"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Matematik Öğretmenliği (İngilizce)",
-    type: "SAY",
-    quota: 20,
-    rank2025: 44514,
-    score2025: "451,78735"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği (İngilizce)",
-    type: "SAY",
-    quota: 20,
-    rank2025: 57396,
-    score2025: "438,00614"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "İlköğretim Matematik Öğretmenliği (İngilizce)",
-    type: "SAY",
-    quota: 20,
-    rank2025: 73504,
-    score2025: "422,30005"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Kimya Öğretmenliği (İngilizce)",
-    type: "SAY",
-    quota: 20,
-    rank2025: 82932,
-    score2025: "413,83282"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Fizik Öğretmenliği (İngilizce)",
-    type: "SAY",
-    quota: 20,
-    rank2025: 85761,
-    score2025: "411,24888"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Fen Bilgisi Öğretmenliği (İngilizce)",
-    type: "SAY",
-    quota: 20,
-    rank2025: 97610,
-    score2025: "401,13072"
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Fizik (İngilizce) (KKTC Uyruklu)",
-    type: "SAY",
-    quota: 2,
-    rank2025: 227490,
-    score2025: "326,15719"
-  },
-  {
-    faculty: "Mühendislik Fakültesi",
-    name: "İnşaat Mühendisliği (İngilizce) (KKTC Uyruklu)",
-    type: "SAY",
-    quota: 2,
-    rank2025: 234127,
-    score2025: "323,70651"
-  },
-  {
-    faculty: "Fen Fakültesi",
-    name: "Kimya (İngilizce) (KKTC Uyruklu)",
-    type: "SAY",
-    quota: 2,
-    rank2025: 381194,
-    score2025: "282,78842"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Kimya Öğretmenliği (İngilizce) (KKTC Uyruklu)",
-    type: "SAY",
-    quota: 2,
-    rank2025: "Dolmadı",
-    score2025: "Dolmadı"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Fizik Öğretmenliği (İngilizce) (KKTC Uyruklu)",
-    type: "SAY",
-    quota: 1,
-    rank2025: "Dolmadı",
-    score2025: "Dolmadı"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Matematik Öğretmenliği (İngilizce) (KKTC Uyruklu)",
-    type: "SAY",
-    quota: 1,
-    rank2025: "Dolmadı",
-    score2025: "Dolmadı"
-  },
-
-  // --- SÖZEL (SÖZ) ---
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Tarih (İngilizce)",
-    type: "SÖZ",
-    quota: 50,
-    rank2025: 340,
-    score2025: "465,24011"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Türk Dili ve Edebiyatı (İngilizce)",
-    type: "SÖZ",
-    quota: 40,
-    rank2025: 768,
-    score2025: "449,06221"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Okul Öncesi Öğretmenliği (İngilizce)",
-    type: "SÖZ",
-    quota: 30,
-    rank2025: 1395,
-    score2025: "436,31743"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Tarih (İngilizce) (KKTC Uyruklu)",
-    type: "SÖZ",
-    quota: 2,
-    rank2025: 25218,
-    score2025: "373,07128"
-  },
-
-  // --- EŞİT AĞIRLIK (EA) ---
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "İşletme (İngilizce)",
-    type: "EA",
-    quota: 80,
-    rank2025: 578,
-    score2025: "495,76069"
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "İktisat (İngilizce)",
-    type: "EA",
-    quota: 90,
-    rank2025: 598,
-    score2025: "494,64952"
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Yönetim Bilişim Sistemleri (İngilizce)",
-    type: "EA",
-    quota: 50,
-    rank2025: 788,
-    score2025: "488,77394"
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Uluslararası Ticaret (İngilizce)",
-    type: "EA",
-    quota: 30,
-    rank2025: 945,
-    score2025: "485,01517"
-  },
-  {
-    faculty: "Hukuk Fakültesi",
-    name: "Hukuk",
-    type: "EA",
-    quota: 60,
-    rank2025: 1367,
-    score2025: "474,75723"
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Siyaset Bilimi ve Uluslararası İlişkiler (İngilizce)",
-    type: "EA",
-    quota: 80,
-    rank2025: 1397,
-    score2025: "474,16777"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Psikoloji (İngilizce)",
-    type: "EA",
-    quota: 40,
-    rank2025: 1832,
-    score2025: "467,15860"
-  },
-  {
-    faculty: "İktisadi ve İdari Bilimler Fakültesi",
-    name: "Turizm İşletmeciliği (İngilizce)",
-    type: "EA",
-    quota: 30,
-    rank2025: 2096,
-    score2025: "463,70222"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Sosyoloji (İngilizce)",
-    type: "EA",
-    quota: 30,
-    rank2025: 2836,
-    score2025: "455,45121"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "Rehberlik ve Psikolojik Danışmanlık (İngilizce)",
-    type: "EA",
-    quota: 30,
-    rank2025: 4889,
-    score2025: "441,03177"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Felsefe (İngilizce)",
-    type: "EA",
-    quota: 35,
-    rank2025: 5949,
-    score2025: "436,55453"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Psikoloji (İngilizce) (KKTC Uyruklu)",
-    type: "EA",
-    quota: 1,
-    rank2025: 101113,
-    score2025: "359,23274"
-  },
-
-  // --- YABANCI DİL (DİL) ---
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Çeviribilimi (İngilizce)",
-    type: "DİL",
-    quota: 40,
-    rank2025: 1220,
-    score2025: "496,55454"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "İngiliz Dili ve Edebiyatı (İngilizce)",
-    type: "DİL",
-    quota: 40,
-    rank2025: 1636,
-    score2025: "489,63218"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Dilbilimi (İngilizce)",
-    type: "DİL",
-    quota: 40,
-    rank2025: 1646,
-    score2025: "489,51980"
-  },
-  {
-    faculty: "Eğitim Fakültesi",
-    name: "İngilizce Öğretmenliği (İngilizce)",
-    type: "DİL",
-    quota: 40,
-    rank2025: 2042,
-    score2025: "484,34265"
-  },
-  {
-    faculty: "İnsan ve Toplum Bilimleri Fakültesi",
-    name: "Çeviribilimi (İngilizce) (KKTC Uyruklu)",
-    type: "DİL",
-    quota: 1,
-    rank2025: 22049,
-    score2025: "398,91031"
-  }
+  { id: 1, name: "Tarih (İngilizce)", type: "SÖZ", quota: 50, rank2026: 511, score2026: "473,87" },
+  { id: 2, name: "İşletme (İngilizce)", type: "EA", quota: 80, rank2026: 560, score2026: "503,83" },
+  { id: 3, name: "İktisat (İngilizce)", type: "EA", quota: 90, rank2026: 649, score2026: "501,26" },
+  { id: 4, name: "Yönetim Bilişim Sistemleri (İngilizce)", type: "EA", quota: 50, rank2026: 884, score2026: "494,91" },
+  { id: 5, name: "Türk Dili ve Edebiyatı (İngilizce)", type: "SÖZ", quota: 40, rank2026: 1061, score2026: "457,83" },
+  { id: 6, name: "Uluslararası Ticaret (İngilizce)", type: "EA", quota: 30, rank2026: 1125, score2026: "489,90" },
+  { id: 7, name: "Hukuk", type: "EA", quota: 60, rank2026: 1158, score2026: "489,34" },
+  { id: 8, name: "Okul Öncesi Öğretmenliği (İngilizce)", type: "SÖZ", quota: 30, rank2026: 1364, score2026: "452,48" },
+  { id: 9, name: "Siyaset Bilimi ve Uluslararası İlişkiler (İngilizce)", type: "EA", quota: 80, rank2026: 1607, score2026: "481,66" },
+  { id: 10, name: "Çeviribilimi (İngilizce)", type: "DİL", quota: 40, rank2026: 1823, score2026: "495,97" },
+  { id: 11, name: "Psikoloji (İngilizce)", type: "EA", quota: 40, rank2026: 1991, score2026: "475,96" },
+  { id: 12, name: "Endüstri Mühendisliği (İngilizce)", type: "SAY", quota: 50, rank2026: 2197, score2026: "534,82" },
+  { id: 13, name: "Turizm İşletmeciliği (İngilizce)", type: "EA", quota: 30, rank2026: 2286, score2026: "472,18" },
+  { id: 14, name: "İngiliz Dili ve Edebiyatı (İngilizce)", type: "DİL", quota: 40, rank2026: 2435, score2026: "487,81" },
+  { id: 15, name: "Elektrik-Elektronik Mühendisliği (İngilizce)", type: "SAY", quota: 75, rank2026: 2530, score2026: "533,58" },
+  { id: 16, name: "Sosyoloji (İngilizce)", type: "EA", quota: 30, rank2026: 2565, score2026: "469,35" },
+  { id: 17, name: "Dilbilimi (İngilizce)", type: "DİL", quota: 40, rank2026: 2580, score2026: "486,22" },
+  { id: 18, name: "İngilizce Öğretmenliği (İngilizce)", type: "DİL", quota: 36, rank2026: 2892, score2026: "482,76" },
+  { id: 19, name: "Bilgisayar Mühendisliği (İngilizce)", type: "SAY", quota: 80, rank2026: 4560, score2026: "526,75" },
+  { id: 20, name: "Rehberlik ve Psikolojik Danışmanlık (İngilizce)", type: "EA", quota: 30, rank2026: 5341, score2026: "449,75" },
+  { id: 21, name: "Makine Mühendisliği (İngilizce)", type: "SAY", quota: 65, rank2026: 5729, score2026: "523,67" },
+  { id: 22, name: "Felsefe (İngilizce)", type: "EA", quota: 35, rank2026: 10727, score2026: "433,07" },
+  { id: 23, name: "Kimya Mühendisliği (İngilizce)", type: "SAY", quota: 50, rank2026: 11093, score2026: "512,91" },
+  { id: 24, name: "Matematik (İngilizce)", type: "SAY", quota: 50, rank2026: 19834, score2026: "499,80" },
+  { id: 25, name: "Tarih (İngilizce) (KKTC Uyruklu)", type: "SÖZ", quota: 1, rank2026: 25399, score2026: "387,01" },
+  { id: 26, name: "İnşaat Mühendisliği (İngilizce)", type: "SAY", quota: 50, rank2026: 25716, score2026: "492,09" },
+  { id: 27, name: "Moleküler Biyoloji ve Genetik (İngilizce)", type: "SAY", quota: 40, rank2026: 25905, score2026: "491,85" },
+  { id: 28, name: "Fizik (İngilizce)", type: "SAY", quota: 50, rank2026: 28046, score2026: "489,25" },
+  { id: 29, name: "Çeviribilimi (İngilizce) (KKTC Uyruklu)", type: "DİL", quota: 2, rank2026: 30265, score2026: "380,28" },
+  { id: 30, name: "Kimya (İngilizce)", type: "SAY", quota: 45, rank2026: 35237, score2026: "480,78" },
+  { id: 31, name: "Matematik Öğretmenliği (İngilizce)", type: "SAY", quota: 20, rank2026: 41235, score2026: "474,07" },
+  { id: 32, name: "İlköğretim Matematik Öğretmenliği (İngilizce)", type: "SAY", quota: 20, rank2026: 63893, score2026: "449,76" },
+  { id: 33, name: "Bilgisayar ve Öğretim Teknolojileri Öğretmenliği (İngilizce)", type: "SAY", quota: 20, rank2026: 67535, score2026: "446,01" },
+  { id: 34, name: "Kimya Öğretmenliği (İngilizce)", type: "SAY", quota: 20, rank2026: 82397, score2026: "431,08" },
+  { id: 35, name: "Fizik Öğretmenliği (İngilizce)", type: "SAY", quota: 20, rank2026: 84207, score2026: "429,35" },
+  { id: 36, name: "Fen Bilgisi Öğretmenliği (İngilizce)", type: "SAY", quota: 20, rank2026: 100229, score2026: "414,39" },
+  { id: 37, name: "İnşaat Mühendisliği (İngilizce) (KKTC Uyruklu)", type: "SAY", quota: 1, rank2026: 137182, score2026: "384,15" },
+  { id: 38, name: "Fizik Öğretmenliği (İngilizce) (KKTC Uyruklu)", type: "SAY", quota: 1, rank2026: 143070, score2026: "379,83" },
+  { id: 39, name: "Matematik Öğretmenliği (İngilizce) (KKTC Uyruklu)", type: "SAY", quota: 2, rank2026: 196226, score2026: "347,33" },
+  { id: 40, name: "Felsefe (İngilizce) (KKTC Uyruklu)", type: "EA", quota: 1, rank2026: 249920, score2026: "321,81" },
 ];

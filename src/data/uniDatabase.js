@@ -13,6 +13,8 @@ import {
   FaBolt,
 } from 'react-icons/fa';
 
+import { uniTuma } from './uniTuma';
+
 export const uniDatabase = {
   // ===============================
   // KOÇ ÜNİVERSİTESİ
@@ -58,17 +60,7 @@ export const uniDatabase = {
       'Biyolojik Bilimler': '451-500',
       'Kimya': '501-550',
     },
-    tuma: {
-      genel: 10,
-      'Fen ve Yaşam Bilimleri': 10,
-      'Hukuk': 4,
-      'İşletme ve Ekonomi': 1,
-      'Mühendislik': 7,
-      'Psikoloji': 1,
-      'Sanat, Mimarlık, Tasarım': 9,
-      'Sosyal Bilimler': 6,
-      'Tıp ve Sağlık Bilimleri': 1,
-    },
+    tuma: uniTuma.koc,
     departments: []
   },
 
@@ -92,7 +84,7 @@ export const uniDatabase = {
     image: '/images/tobb.jpg',
     qs: null,
     qsDetails: {},
-    tuma: {},
+    tuma: uniTuma.tobb,
     departments: []
   },
 
@@ -139,16 +131,7 @@ export const uniDatabase = {
       'Matematik': '401-450',
       'Fizik ve Astronomi': '451-500',
     },
-    tuma: {
-      genel: 74,
-      'Eğitim Bilimleri': 10,
-      'Fen ve Yaşam Bilimleri': 8,
-      'Hukuk': '30+',
-      'İşletme ve Ekonomi': 4,
-      'Mühendislik': 12,
-      'Psikoloji': 6,
-      'Sosyal Bilimler': '30+',
-    },
+    tuma: uniTuma.bogazici,
     departments: []
   },
 
@@ -197,13 +180,7 @@ export const uniDatabase = {
       'Sanat ve Beşeri Bilimler': 284,
       'Sosyal Bilimler ve Yönetim': 353,
     },
-    tuma: {
-      genel: 4,
-      'Mühendislik': 2,
-      'Fen ve Yaşam Bilimleri': 7,
-      'İşletme ve Ekonomi': 5,
-      'Sanat, Mimarlık, Tasarım': 2,
-    },
+    tuma: uniTuma.itu,
     departments: []
   },
 
@@ -257,15 +234,7 @@ export const uniDatabase = {
       'Modern Diller': '301-350',
       'Muhasebe ve Finans': '301-375',
     },
-    tuma: {
-      genel: 35,
-      'Mühendislik': 9,
-      'Fen ve Yaşam Bilimleri': 6,
-      'İşletme ve Ekonomi': 8,
-      'Psikoloji': 4,
-      'Sosyal Bilimler': 25,
-      'Eğitim Bilimleri': 26,
-    },
+    tuma: uniTuma.odtu,
     departments: []
   },
 
@@ -305,17 +274,7 @@ export const uniDatabase = {
       'Mühendislik - Mekanik': '451-500',
       'Kimya': '601-700',
     },
-    tuma: {
-      genel: 3,
-      'Eğitim Bilimleri': 2,
-      'Fen ve Yaşam Bilimleri': 3,
-      'Hukuk': 1,
-      'İşletme ve Ekonomi': 2,
-      'Mühendislik': 3,
-      'Psikoloji': 2,
-      'Sanat, Mimarlık, Tasarım': 6,
-      'Sosyal Bilimler': 1,
-    },
+    tuma: uniTuma.bilkent,
     departments: []
   },
 
@@ -363,18 +322,7 @@ export const uniDatabase = {
       'Ekonomi ve Ekonometri': '551-700',
       'Fizik ve Astronomi': '601-675',
     },
-    tuma: {
-      genel: 31,
-      'Tıp ve Sağlık Bilimleri': 5,
-      'Eğitim Bilimleri': 18,
-      'Fen ve Yaşam Bilimleri': 20,
-      'Hukuk': 24,
-      'İşletme ve Ekonomi': 31,
-      'Mühendislik': 33,
-      'Psikoloji': 19,
-      'Sanat, Mimarlık, Tasarım': 22,
-      'Sosyal Bilimler': 21,
-    },
+    tuma: uniTuma.hacettepe,
     departments: []
   },
 
@@ -398,9 +346,7 @@ export const uniDatabase = {
     image: '/images/marmara.jpg',
     qs: 901,
     qsDetails: {},
-    tuma: {
-      genel: null,
-    },
+    tuma: uniTuma.marmara,
     departments: []
   },
 
@@ -438,15 +384,7 @@ export const uniDatabase = {
       'Fizik ve Astronomi': '551-600',
       'Biyolojik Bilimler': '651-700',
     },
-    tuma: {
-      genel: 7,
-      'Fen ve Yaşam Bilimleri': 5,
-      'İşletme ve Ekonomi': 6,
-      'Mühendislik': 6,
-      'Psikoloji': 5,
-      'Sanat, Mimarlık, Tasarım': 7,
-      'Sosyal Bilimler': 4,
-    },
+    tuma: uniTuma.sabanci,
     departments: []
   },
 
@@ -484,15 +422,7 @@ export const uniDatabase = {
       'Bilgisayar Bilimi ve Bilgi Sistemleri': '551-600',
       'Ekonomi ve Ekonometri': '551-700',
     },
-    tuma: {
-      genel: 11,
-      'Eğitim Bilimleri': 6,
-      'Fen ve Yaşam Bilimleri': 10,
-      'İşletme ve Ekonomi': 20,
-      'Mühendislik': 11,
-      'Sanat, Mimarlık, Tasarım': 5,
-      'Sosyal Bilimler': 15,
-    },
+    tuma: uniTuma.ytu,
     departments: []
   },
 };

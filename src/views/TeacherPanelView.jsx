@@ -918,7 +918,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
                                 <div style={{ minWidth: 0 }}>
                                   <div className="td-strong">{index + 1}. {dept ? dept.name : id}</div>
                                   <div className="text-muted text-sm">
-                                    {dept ? `${dept.uniName} • ${dept.type} • Sıra: ${dept.rank2025}` : 'Bölüm bulunamadı'}
+                                    {dept ? `${dept.uniName} • ${dept.type} • Sıra: ${dept.rank2026}` : 'Bölüm bulunamadı'}
                                   </div>
                                 </div>
                                 <div style={{ display: 'flex', gap: 6 }}>
@@ -974,7 +974,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
                                 <div style={{ minWidth: 0 }}>
                                   <div className="td-strong">{d.name}</div>
                                   <div className="text-muted text-sm">
-                                    {d.uniName} • {d.type} • Sıra: {d.rank2025}
+                                    {d.uniName} • {d.type} • Sıra: {d.rank2026}
                                   </div>
                                 </div>
                                 <button className="btn btn-outline btn-sm" onClick={() => addFavorite(d.id)}>

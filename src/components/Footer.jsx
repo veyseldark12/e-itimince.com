@@ -7,7 +7,7 @@ export function Footer() {
         <div className="site-footer-row">
           <span>© 2026 egitimince.com</span>
           <span>|</span>
-          <span>Tüm veriler 2025 YKS yerleştirme sonuçlarına göre optimize edilmiştir.</span>
+          <span>Tüm veriler 2026 YKS yerleştirme sonuçlarına göre optimize edilmiştir.</span>
         </div>
         <div className="site-footer-row">
           <a href="#">Kullanım Koşulları</a>

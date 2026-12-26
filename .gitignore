@@ -14,3 +14,10 @@ build/
 # Projeyle alakasız kişisel dosyalar / veri setleri
 src/Camera Roll/
 src/valid/
+
+# Veri çekme scriptlerinin ham önbelleği (kaynaklardan indirilen HTML/JSON)
+scripts/.cache/
+
+# Python derleme artefaktları
+__pycache__/
+*.pyc

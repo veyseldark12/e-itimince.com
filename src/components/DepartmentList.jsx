@@ -161,8 +161,8 @@ export function DepartmentList({
                   <th>Program / Bölüm Adı</th>
                   <th>Tür</th>
                   <th>Kontenjan</th>
-                  <th>Sıralama (2025)</th>
-                  <th>Puan (2025)</th>
+                  <th>Sıralama (2026)</th>
+                  <th>Puan (2026)</th>
                   <th>
                     <span className="meta-item">
                       <FaGlobeAsia /> QS Subject
@@ -183,9 +183,9 @@ export function DepartmentList({
               </thead>
               <tbody>
                 {filteredData.map((dept) => {
-                  const rank = dept.rank2025 !== '-' && !isNaN(Number(dept.rank2025))
-                    ? Number(dept.rank2025).toLocaleString('tr-TR')
-                    : dept.rank2025;
+                  const rank = dept.rank2026 !== '-' && !isNaN(Number(dept.rank2026))
+                    ? Number(dept.rank2026).toLocaleString('tr-TR')
+                    : dept.rank2026;
 
                   const isFav = favorites.includes(dept.id);
                   const isComp = compareList.some((d) => d.id === dept.id);
@@ -201,8 +201,8 @@ export function DepartmentList({
                         <span className={`tag ${getTypeClass(dept.type)}`}>{dept.type}</span>
                       </td>
                       <td data-label="Kontenjan" className="text-muted">{dept.quota}</td>
-                      <td data-label="Sıralama (2025)" className="td-strong">{rank}</td>
-                      <td data-label="Puan (2025)" className="text-muted">{dept.score2025}</td>
+                      <td data-label="Sıralama (2026)" className="td-strong">{rank}</td>
+                      <td data-label="Puan (2026)" className="text-muted">{dept.score2026}</td>
                       <td data-label="QS Subject">
                         {subjectRank ? <span className="tag tag-cyan">#{subjectRank}</span> : '-'}
                       </td>
