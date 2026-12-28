@@ -189,6 +189,11 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
   const [newLessonName, setNewLessonName] = useState('');
   const [newLessonRoom, setNewLessonRoom] = useState('');
 
+  // ---- Müfredat ve Ders Programı Planlama State'leri ----
+  const [curriculumStudent, setCurriculumStudent] = useState(null);
+  const [curriculumDate, setCurriculumDate] = useState(new Date().toISOString().split('T')[0]);
+  const [curriculumLessons, setCurriculumLessons] = useState([]);
+
   const WEEK_DAYS = [
     { key: 'Pazartesi', label: 'Pazartesi' },
     { key: 'Salı', label: 'Salı' },
@@ -226,6 +231,174 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
     perWeek: Math.floor(base.perWeek * typeMod.perWeekMult * gradeMod.perWeekMult),
     label: base.label,
     color: base.color,
+  };
+
+  // Maarif model müfredat veritabanı: sınıf → ders → hafta bazlı konular
+  const MAARIF_CURRICULUM = {
+    '9': {
+      Matematik: [
+        'Küümeler ve Açılımlar', 'Fonksiyonlar', 'Trigonometri', 'Polinomlar',
+        'Limit ve Türev', 'Türev Uygulamaları', 'İntegral', 'Olasılık',
+      ],
+      Fizik: [
+        'Kuvvet ve Hareket', 'İş ve Enerji', 'Elektrik', 'Manyetizma',
+        'Dalga ve Optik', 'Modern Fizik', 'Termodinamik', 'Nükleer Fizik',
+      ],
+      Kimya: [
+        'Atom Yapısı', 'Periyodik Sistem', 'Kimyasal Bağlar', 'Reaksiyon Hızı',
+        'Kimyasal Denge', 'Asit ve Bazlar', 'Elektrokimya', 'Organik Kimya',
+      ],
+      Biyoloji: [
+        'Hücre Biyolojisi', 'Genetik', 'Ekoloji', 'Evolasyon',
+        'İnsan Biyolojisi', 'Bitki Fizyolojisi', 'Mikrobiyoloji', 'Biyoteknoloji',
+      ],
+      Türkçe: [
+        'Eddebiyat Tarihi', 'Şiir Analizi', 'Roman İncelemesi', 'Kurgu Anlatımı',
+        'Kompozisyon', 'Dil Bilgisi', 'Okuduğunu Anlama', 'İletişim Becerileri',
+      ],
+      Tarih: [
+        'Ön Tarih', 'Osmanlı Tarihi', 'Cumhuriyet Tarihi', 'Türk Devrimleri',
+        'Modern Türkiye Tarihi', 'Dünya Tarihi', 'Tarih Yöntemleri', 'Kültür Tarihi',
+      ],
+      Coğrafya: [
+        'Fiziksel Coğrafya', 'İnsan Coğrafyası', 'Türkiye Coğrafyası', 'Dünya Coğrafyası',
+        'Harita Bilgisi', 'İklim ve Bitki Örtüsü', 'Su Kaynakları', 'Tarım ve Endüstri',
+      ],
+      İngilizce: [
+        'Günlük İletişim', 'Gramer ve Kelime', 'Okuma Anlayışı', 'Yazma Becerileri',
+        'Dinleme ve Konuşma', 'Edebiyat', 'Akademik İngilizce', 'İş İngilizcesi',
+      ],
+    },
+    '10': {
+      Matematik: [
+        'Sayılar ve Cebir', 'Trigonometri', 'Analitik Geometri', 'Limit',
+        'Türev', 'Türev Uygulamaları', 'İntegral', 'Olasılık ve İstatistik',
+      ],
+      Fizik: [
+        'Mekanik', 'Termodinamik', 'Elektrik ve Manyetizma', 'Dalga Optiği',
+        'Modern Fizik', 'Nükleer Fizik', 'Radyoaktivite', 'Kuantum Fizik',
+      ],
+      Kimya: [
+        'Atom ve Periyodik Sistem', 'Kimyasal Bağlar', 'Reaksiyon Kinetiği',
+        'Kimyasal Denge', 'Asit Baz Denge', 'Elektrokimya', 'Organik Kimya Temelleri',
+        'Biyokimya',
+      ],
+      Biyoloji: [
+        'Hücre ve Dokular', 'Genetik ve Kalıtım', 'Ekoloji ve Çevre', 'Evolasyon Teorisi',
+        'İnsan Sistemleri', 'Bitki Sistemleri', 'Mikrobiyoloji', 'Biyoteknoloji',
+      ],
+      Türkçe: [
+        'Türk Edebiyatı', 'Divan Edebiyatı', 'Tanzimat Edebiyatı', 'Servet-i Fünun',
+        'Millî Edebiyat', 'Cumhuriyet Dönemi Edebiyatı', 'Türk Dili', 'İşaret Dili',
+      ],
+      Tarih: [
+        'Türk Tarihi Ön Tarih', 'Osmanlı Kuruluşu', 'Osmanlı Klasik Dönemi',
+        'Osmanlı Modernleşme', 'Cumhuriyet Dönemi', 'Atatürk İlkeleri', 'Tarih Araştırma',
+        'Kültür Mirası',
+      ],
+      Coğrafya: [
+        'Dünya Coğrafyası', 'Türkiye Coğrafyası', 'İklim Coğrafyası', 'Jeomorfoloji',
+        'Nüfus Coğrafyası', 'Ekonomik Coğrafya', 'Çevre Coğrafyası', 'Harita Bilimi',
+      ],
+      İngilizce: [
+        'İleri Gramer', 'Akademik Okuma', 'Edebiyat ve Kültür', 'İletişim Becerileri',
+        'Prezentasyon', 'Yazım ve Composizion', 'İş İngilizcesi', 'Sınav Hazırlığı',
+      ],
+    },
+    '11': {
+      Matematik: [
+        'Fonksiyonlar ve Limitler', 'Türev ve Uygulamaları', 'İntegral',
+        'Olasılık ve İstatistik', 'Analitik Geometri', 'Trigonometri', 'Karmaşık Sayılar',
+        'Matrisler ve Determinantlar',
+      ],
+      Fizik: [
+        'Klasik Mekanik', 'Akışkanlar', 'Sıcaklık ve Isı', 'Elektrostatik',
+        'Akım Elektriği', 'Manyetizma ve İndüksiyon', 'Dalga Optiği', 'Modern Fizik',
+      ],
+      Kimya: [
+        'Atom Yapısı ve Periyodik Sistem', 'Kimyasal Bağlar ve Moleküler Yapı',
+        'Reaksiyon Kinetiği ve Denge', 'Asit Baz Teorileri', 'Çözünürlük Denkleri',
+        'Elektrokimya', 'Organik Kimya Temelleri', 'Biyokimya ve Polimerler',
+      ],
+      Biyoloji: [
+        'Hücre Fizyolojisi', 'Moleküler Genetik', 'Ekoloji Sistemleri',
+        'Evolasyon ve Filogeni', 'İnsan Fizyolojisi', 'Bitki Fizyolojisi',
+        'Mikrobiyoloji ve Odunç', 'Biyoteknoloji Uygulamaları',
+      ],
+      Türkçe: [
+        'Türk Edebiyatı Tarihi', 'Divan Şiiri ve Şiir Türleri', 'Roman ve Hikâye',
+        'Tiyatro ve Oyun Kurgu', 'Türk Dili ve Anlatım', 'Okuduğunu Anlama ve Yorumlama',
+        'Kompozisyon ve İçeriç Üretim', 'Dil Bilgisi ve İmla Kuralları',
+      ],
+      Tarih: [
+        'Osmanlı Tarihi', 'Tanzimat ve Meşrutiyet', 'I. Dünya Savaşı',
+        'Millî Mücadele', 'Cumhuriyetin İlanı', 'Atatürk Devrimleri', 'Türk Devriminin Ulusal Boyutu',
+        'Cumhuriyet Dönemi Türkiye Tarihi',
+      ],
+      Coğrafya: [
+        'Fiziksel Coğrafya Temelleri', 'İnsan Coğrafyası', 'Türkiye Coğrafyası Detaylı',
+        'Dünya Coğrafyası Bölgesel', 'Nüfus ve Şehirleşme', 'Tarım ve Gıda Güvenliği',
+        'Endüstri ve Ulaşım', 'Çevre ve Sürdürülebilir Kalkınma',
+      ],
+      İngilizce: [
+        'Akademik İngilizce', 'Edebiyat ve Analiz', 'İletişim ve Sunum',
+        'Yazma Becerileri', 'Dinleme ve Konuşma', 'İş İngilizcesi', 'Sınav Stratejileri',
+        'Kültürel Farklılıklar',
+      ],
+    },
+    '12': {
+      Matematik: [
+        'Fonksiyonlar ve Limitler', 'Türev ve Uygulamaları', 'İntegral ve Uygulamaları',
+        'Olasılık ve İstatistik', 'Analitik Geometri', 'Trigonometri ve Kompleks Sayılar',
+        'Matrisler, Determinantlar ve Cebir', 'YKS Matematik Sınavı Hazırlığı',
+      ],
+      Fizik: [
+        'Mekanik ve Hareket', 'Isı ve Termodinamik', 'Elektrik ve Manyetizma',
+        'Dalga Optiği ve Modern Fizik', 'Nükleer Fizik ve Radyoaktivite',
+        'Kuantum Fizik ve Parçacık Fizigi', 'Astrofizik ve Uzay', 'YKS Fizik Sınavı Hazırlığı',
+      ],
+      Kimya: [
+        'Atom Yapısı ve Periyodik Sistem', 'Kimyasal Bağlar ve Reaksiyonlar',
+        'Reaksiyon Hızı ve Denge', 'Asit, Baz ve Tuzlar', 'Elektrokimya',
+        'Organik Kimya Temelleri', 'Biyokimya ve Polimerler', 'YKS Kimya Sınavı Hazırlığı',
+      ],
+      Biyoloji: [
+        'Hücre Biyolojisi ve Dokular', 'Genetik ve Moleküler Biyoloji', 'Ekoloji ve Çevre',
+        'Evolasyon ve Sınıflandırma', 'İnsan Biyolojisi ve Sistemleri',
+        'Bitki Fizyolojisi ve Sistemleri', 'Mikrobiyoloji ve Hastalıklar', 'YKS Biyoloji Sınavı Hazırlığı',
+      ],
+      Türkçe: [
+        'Türk Dili ve Anlatım', 'Eddebiyat Tarihi ve Akımlar', 'Roman ve Öykü Analizi',
+        'Şiir ve Divan Edebiyatı', 'Tiyatro ve Oyun Kurgu', 'Kompozisyon ve İçerik Üretim',
+        'Okuduğunu Anlama ve Yorumlama', 'YKS Türkçe Sınavı Hazırlığı',
+      ],
+      Tarih: [
+        'Osmanlı Tarihi ve Modernleşme', 'Tanzimat ve Meşrutiyet Dönemi',
+        'I. Dünya Savaşı ve Millî Mücadele', 'Cumhuriyetin Kuruluşu ve Devrimleri',
+        'Atatürk İlkeleri ve İnkılapları', 'Türk Devriminin Ulusal ve Uluslararası Boyutu',
+        'Cumhuriyet Dönemi Ekonomik ve Sosyal Tarih', 'YKS Tarih Sınavı Hazırlığı',
+      ],
+      Coğrafya: [
+        'Fiziksel Coğrafya ve Jeomorfoloji', 'İklim ve Bitki Örtüsü Coğrafyası',
+        'Nüfus Coğrafyası ve Şehirleşme', 'Türkiye Coğrafyası Bölgesel İnceleme',
+        'Dünya Coğrafyası ve Bölgesel Coğrafya', 'Ekonomik Coğrafya ve Kaynak Yönetimi',
+        'Çevre Coğrafyası ve Sürdürülebilirlik', 'YKS Coğrafya Sınavı Hazırlığı',
+      ],
+      İngilizce: [
+        'Akademik İngilizce ve Okuma', 'Edebiyat ve Kültürel Analiz',
+        'İletişim Becerileri ve Sunum', 'Gelişmiş Yazma Becerileri',
+        'Dinleme ve Konuşma Pratiği', 'İş ve Akademik İngilizce',
+        'Sınav Stratejileri ve Teknikler', 'YKS İngilizce Sınavı Hazırlığı',
+      ],
+    },
+  };
+
+  // Öğrenme tipi ve Holland türüne göre ders yüklenmesi katsayıları
+  const LEARNING_TYPE_ADJUSTMENTS = {
+    'Görsel': { multiplier: 1.1, note: 'Görsel öğrenenler için görsel destekli konular artırıldı.' },
+    'İşitsel': { multiplier: 1.05, note: 'İşitsel öğrenenler için anlatım odaklı konular artırıldı.' },
+    'Kinestetik': { multiplier: 1.15, note: 'Pratik ve uygulama odaklı konular artırıldı.' },
+    'Okuma-Yazma': { multiplier: 1.0, note: 'Standart okuma-yazma tabanlı akış korundu.' },
   };
 
   // Sınıf geneli özet (Holland dağılımı, hedefler, uyum oranları)
@@ -692,6 +865,191 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
     setMessage('Ders programı temizlendi.');
   };
 
+  // ---- Müfredat ve Ders Programı Planlama ----
+
+  const getWeekNumber = (dateStr) => {
+    const d = new Date(dateStr);
+    const start = new Date(d.getFullYear(), 0, 1);
+    const diff = d - start + (start.getDay() || 7) * 86400000;
+    const weekNo = Math.ceil((diff + ((d.getDay() + 6) % 7) * 86400000 - 1) / (7 * 86400000));
+    return weekNo;
+  };
+
+  const getCurriculumForStudent = () => {
+    if (!curriculumStudent) return null;
+
+    const grade = curriculumStudent.target_grade || '11';
+    const dept = curriculumStudent.target_department || '';
+    const hollandType = curriculumStudent.holland_type || 'R';
+    const learningType = curriculumStudent.learning_type || 'Okuma-Yazma';
+
+    const gradeCurriculum = MAARIF_CURRICULUM[grade] || MAARIF_CURRICULUM['11'];
+    const weekNum = getWeekNumber(curriculumDate);
+    const subjectKeys = Object.keys(gradeCurriculum);
+
+    const lessons = subjectKeys.map((subject) => {
+      const topics = gradeCurriculum[subject];
+      const topicIndex = (weekNum - 1) % topics.length;
+      const topic = topics[topicIndex] || 'Konu bulunamadı';
+
+      // Öğrenme tipi ve Holland'a göre ders saati ayarlaması
+      const baseHours = 2;
+      const ltAdj = LEARNING_TYPE_ADJUSTMENTS[learningType]?.multiplier || 1.0;
+      const hollandAdj = hollandType === 'I' || hollandType === 'R' ? 1.1 : 1.0;
+      const hours = Math.max(1, Math.round(baseHours * ltAdj * hollandAdj));
+
+      return {
+        id: `${subject}-${weekNum}`,
+        subject,
+        topic,
+        week: weekNum,
+        hours,
+        day: null,
+        customized: curriculumCustomized,
+      };
+    });
+
+    return { grade, dept, hollandType, learningType, weekNum, lessons };
+  };
+
+  const generateCurriculum = () => {
+    if (!curriculumStudent) {
+      setMessage('Lütfen önce bir öğrenci seçin.');
+      return;
+    }
+
+    const plan = getCurriculumForStudent();
+    if (!plan) {
+      setMessage('Müfredat verisi bulunamadı.');
+      return;
+    }
+
+    // Dersleri haftanın günlerine dağıt (Pazartesi-Cuma)
+    const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+    const distributed = [];
+    let dayIndex = 0;
+    let dayHours = 0;
+    const maxDayHours = 8;
+
+    plan.lessons.forEach((lesson) => {
+      let remaining = lesson.hours;
+      while (remaining > 0) {
+        if (dayHours >= maxDayHours) {
+          dayIndex = (dayIndex + 1) % days.length;
+          dayHours = 0;
+        }
+        const addHours = Math.min(remaining, maxDayHours - dayHours);
+        distributed.push({ ...lesson, day: days[dayIndex], hours: addHours });
+        remaining -= addHours;
+        dayHours += addHours;
+        if (dayHours >= maxDayHours) {
+          dayIndex = (dayIndex + 1) % days.length;
+          dayHours = 0;
+        }
+      }
+    });
+
+    setCurriculumLessons(distributed);
+    setMessage(`${plan.grade}. sınıf ${plan.dept} müfredatı oluşturuldu (${plan.weekNum}. hafta).`);
+  };
+
+  const toggleLessonCustomize = (lessonId) => {
+    setCurriculumLessons((prev) =>
+      prev.map((l) => (l.id === lessonId ? { ...l, customized: !l.customized } : l))
+    );
+  };
+
+  const exportCurriculumToPDF = () => {
+    if (!curriculumStudent || curriculumLessons.length === 0) {
+      setMessage('Yazdıracağınız ders programı bulunamadı.');
+      return;
+    }
+
+    const plan = getCurriculumForStudent();
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>${curriculumStudent.name} - Ders Programı</title>
+        <style>
+          body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; }
+          .header { text-align: center; border-bottom: 2px solid #f97316; padding-bottom: 15px; margin-bottom: 25px; }
+          .student-info { display: flex; justify-content: space-between; background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th, td { border: 1px solid #d2dae8; padding: 10px; text-align: left; }
+          th { background: #f1f5f9; font-weight: bold; color: #0f172a; }
+          .subject { font-weight: bold; color: #f97316; }
+          .hours { text-align: center; font-weight: bold; }
+          .customized { background: #fffbeb; }
+          .footer { margin-top: 30px; border-top: 1px solid #d2dae8; padding-top: 15px; font-size: 12px; color: #64748b; text-align: center; }
+          @media print { body { margin: 0; } .no-print { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>Öğrenci Ders Programı ve Müfredat Planı</h1>
+          <p>Eğitimince.com • Maarif Model Müfredatı</p>
+        </div>
+
+        <div class="student-info">
+          <div>
+            <strong>Öğrenci:</strong> ${curriculumStudent.name || 'İsimsiz'}<br>
+            <strong>Sınıf:</strong> ${plan.grade}. Sınıf • ${plan.dept}<br>
+            <strong>Holland Tipi:</strong> ${plan.hollandType}<br>
+            <strong>Öğrenme Türü:</strong> ${plan.learningType}
+          </div>
+          <div>
+            <strong>Plan Tarihi:</strong> ${curriculumDate}<br>
+            <strong>Hafta:</strong> ${plan.weekNum}<br>
+            <strong>Toplam Ders:</strong> ${curriculumLessons.length}<br>
+            <strong>Toplam Saat:</strong> ${curriculumLessons.reduce((s, l) => s + l.hours, 0)}
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Ders</th>
+              <th>Konu</th>
+              <th>Gün</th>
+              <th>Saat</th>
+              <th>Özel</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${curriculumLessons.map((l) => `
+              <tr class="${l.customized ? 'customized' : ''}">
+                <td class="subject">${l.subject}</td>
+                <td>${l.topic}</td>
+                <td>${l.day || 'Planlanmadı'}</td>
+                <td class="hours">${l.hours} sa</td>
+                <td>${l.customized ? 'Özel' : '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="footer">
+          Oluşturulma Tarihi: ${new Date().toLocaleDateString('tr-TR')} •
+          Eğitimince.com Öğretmen Paneli
+        </div>
+      </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 500);
+
+    setMessage('Ders programı yazdırma penceresi açıldı.');
+  };
+
   // ---- Excel Dışa Aktarma ----
 
   const exportClassToExcel = () => {
@@ -961,6 +1319,128 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
             <FaTrash /> Temizle
           </button>
         </div>
+      </div>
+
+      {/* ---- Müfredat ve Ders Programı Planlama ---- */}
+      <div className="schedule-tool">
+        <div className="panel-title"><FaCalendar /> Müfredat ve Ders Programı Planlama</div>
+        <p className="tool-desc">
+          Öğrenciyi seçin, tarihi ayarlayın. O tarihte sınıf kademesinin Maarif müfredatındaki
+          hangi konuların olduğu hesaplanır. Holland ve öğrenme tipine göre ders saatleri özelleştirilir.
+        </p>
+
+        {/* Öğrenci Seçimi */}
+        <div className="add-lesson-form">
+          <select
+            value={curriculumStudent ? curriculumStudent.id : ''}
+            onChange={(e) => {
+              const s = students.find((st) => st.id === e.target.value);
+              setCurriculumStudent(s || null);
+              setCurriculumLessons([]);
+            }}
+          >
+            <option value="">Öğrenci seçin...</option>
+            {students.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name || 'İsimsiz'} ({s.email})
+              </option>
+            ))}
+          </select>
+          <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <label className="field-label">Plan Tarihi</label>
+            <input
+              type="date"
+              value={curriculumDate}
+              onChange={(e) => setCurriculumDate(e.target.value)}
+            />
+          </div>
+          <button className="btn btn-primary btn-sm" onClick={generateCurriculum}>
+            <FaLayerGroup /> Müfredatı Oluştur
+          </button>
+        </div>
+
+        {/* Öğrenci Bilgi Kartı */}
+        {curriculumStudent && (
+          <div className="grid-auto grid-4 mt-16">
+            <div className="stat-tile">
+              <div className="stat-label">Öğrenci</div>
+              <div className="stat-value">{curriculumStudent.name || 'İsimsiz'}</div>
+            </div>
+            <div className="stat-tile">
+              <div className="stat-label">Sınıf</div>
+              <div className="stat-value">{curriculumStudent.target_grade || '11'}. Sınıf</div>
+            </div>
+            <div className="stat-tile">
+              <div className="stat-label">Bölüm</div>
+              <div className="stat-value text-accent">{curriculumStudent.target_department || 'Belirtilmemiş'}</div>
+            </div>
+            <div className="stat-tile">
+              <div className="stat-label">Hafta</div>
+              <div className="stat-value">{getWeekNumber(curriculumDate)}</div>
+            </div>
+          </div>
+        )}
+
+        {/* Müfredat Tablosu */}
+        {curriculumLessons.length > 0 && (
+          <div className="panel mt-16">
+            <div className="flex-between mb-16">
+              <h4 className="panel-title" style={{ margin: 0 }}><FaBook /> Haftalık Ders Dağılımı</h4>
+              <button className="btn btn-outline btn-sm" onClick={exportCurriculumToPDF}>
+                <FaFileExcel /> PDF Olarak Yazdır
+              </button>
+            </div>
+
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+              <thead>
+                <tr>
+                  <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Ders</th>
+                  <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Konu</th>
+                  <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Gün</th>
+                  <th style={{ textAlign: 'center', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Saat</th>
+                  <th style={{ textAlign: 'center', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Özel</th>
+                </tr>
+              </thead>
+              <tbody>
+                {curriculumLessons.map((l) => (
+                  <tr
+                    key={l.id}
+                    style={{
+                      borderBottom: '1px solid #e4e9f2',
+                      background: l.customized ? '#fffbeb' : 'transparent',
+                    }}
+                  >
+                    <td style={{ padding: '10px', fontWeight: '700', color: '#f97316' }}>{l.subject}</td>
+                    <td style={{ padding: '10px' }}>{l.topic}</td>
+                    <td style={{ padding: '10px' }}>{l.day || 'Planlanmadı'}</td>
+                    <td style={{ padding: '10px', textAlign: 'center', fontWeight: '700' }}>{l.hours} sa</td>
+                    <td style={{ padding: '10px', textAlign: 'center' }}>
+                      <button
+                        className="btn btn-ghost btn-sm"
+                        onClick={() => toggleLessonCustomize(l.id)}
+                        style={{ padding: '4px 8px', fontSize: '11px' }}
+                      >
+                        {l.customized ? 'Geri Al' : 'Özelleştir'}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="note mt-16" style={{ background: '#fffbeb', borderColor: '#f59e0b', color: '#92400e' }}>
+              <strong>Toplam:</strong> {curriculumLessons.length} ders •
+              <strong>Toplam Saat:</strong> {curriculumLessons.reduce((s, l) => s + l.hours, 0)} sa •
+              Öğrenme tipi ve Holland türüne göre ders saatleri otomatik ayarlandı.
+            </div>
+          </div>
+        )}
+
+        {curriculumStudent && curriculumLessons.length === 0 && (
+          <div className="schedule-empty">
+            <p className="text-muted text-sm">Müfredat oluşturmak için "Müfredatı Oluştur" düğmesine tıklayın.</p>
+          </div>
+        )}
       </div>
 
       {/* Ana Grid Düzeni */}
