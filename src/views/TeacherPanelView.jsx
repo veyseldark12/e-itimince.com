@@ -20,6 +20,7 @@ import {
   FaFileExcel,
   FaLayerGroup,
   FaLightbulb,
+  FaList,
   FaListOl,
   FaPlus,
   FaSave,
