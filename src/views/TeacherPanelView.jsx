@@ -429,6 +429,24 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
     [students, classStudentData, allDepartments]
   );
 
+  // Global hata yakalayıcı: beyaz ekranı önlemek için konsola yazdırır
+  useEffect(() => {
+    const handleError = (event) => {
+      console.error('GLOBAL ERROR:', event.error?.message || event.message);
+      setMessage('Bir hata oluştu: ' + (event.error?.message || event.message));
+    };
+    const handleUnhandledRejection = (event) => {
+      console.error('UNHANDLED REJECTION:', event.reason?.message || event.reason);
+      setMessage('Bir hata oluştu: ' + (event.reason?.message || String(event.reason)));
+    };
+    window.addEventListener('error', handleError);
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    return () => {
+      window.removeEventListener('error', handleError);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+    };
+  }, []);
+
   // Sınıfları Veritabanından Çekme
   const fetchClasses = async () => {
     setLoading(true);
@@ -473,79 +491,88 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
   // Seçilen Sınıfın Öğrencilerini Çekme
   const fetchStudents = async (classId) => {
     setLoading(true);
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('class_id', classId)
-      .eq('role', 'student');
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('class_id', classId)
+        .eq('role', 'student');
 
-    if (error) {
-      console.error('Öğrenciler çekilirken hata oluştu:', error.message);
-      setLoading(false);
-      return;
+      if (error) {
+        console.error('Öğrenciler çekilirken hata:', error);
+        setMessage('Öğrenciler çekilemedi: ' + error.message);
+        setLoading(false);
+        return;
+      }
+
+      const list = data || [];
+      setStudents(list);
+      setSelectedClass(classId);
+      setSelectedStudent(null);
+      setStudentData(null);
+      setSelectedStudentProfile(null);
+      setStudentNotes([]);
+      setFavDraft([]);
+      setFavSearch('');
+
+      // Sınıftaki tüm öğrencilerin test verilerini (tercih listesi + Holland) çek
+      const ids = list.map((s) => s.id);
+      if (ids.length > 0) {
+        const { data: sd, error: sdError } = await supabase
+          .from('student_data')
+          .select('student_id, favorites, holland_result')
+          .in('student_id', ids);
+        if (sdError) console.error('Sınıf test verileri çekilemedi:', sdError.message);
+        setClassStudentData(sd || []);
+      } else {
+        setClassStudentData([]);
+      }
+    } catch (err) {
+      console.error('fetchStudents hata:', err);
+      setMessage('Beklenmeyen hata: ' + (err?.message || String(err)));
     }
-
-    const list = data || [];
-    setStudents(list);
-    setSelectedClass(classId);
-    setSelectedStudent(null);
-    setStudentData(null);
-    setSelectedStudentProfile(null);
-    setStudentNotes([]);
-    setFavDraft([]);
-    setFavSearch('');
-
-    // Sınıftaki tüm öğrencilerin test verilerini (tercih listesi + Holland) çek
-    const ids = list.map((s) => s.id);
-    if (ids.length > 0) {
-      const { data: sd, error: sdError } = await supabase
-        .from('student_data')
-        .select('student_id, favorites, holland_result')
-        .in('student_id', ids);
-      if (sdError) console.error('Sınıf test verileri çekilemedi:', sdError.message);
-      setClassStudentData(sd || []);
-    } else {
-      setClassStudentData([]);
-    }
-
     setLoading(false);
   };
 
   // Seçilen Öğrencinin Detaylı Verilerini, Test Sonuçlarını ve Notlarını Çekme
   const fetchStudentData = async (studentId) => {
     setLoading(true);
+    try {
+      // Öğrenci test verileri
+      const { data: testData, error: testError } = await supabase
+        .from('student_data')
+        .select('*')
+        .eq('student_id', studentId)
+        .maybeSingle();
 
-    // Öğrenci test verileri
-    const { data: testData, error: testError } = await supabase
-      .from('student_data')
-      .select('*')
-      .eq('student_id', studentId)
-      .maybeSingle();
+      if (testError) {
+        console.error('Öğrenci test verileri çekilemedi:', testError.message);
+      }
 
-    if (testError) {
-      console.error('Öğrenci test verileri çekilemedi:', testError.message);
+      // Profil bilgisi
+      const profileData = students.find((s) => s.id === studentId);
+
+      // Öğretmen koçluk notları
+      const { data: notesData, error: notesError } = await supabase
+        .from('teacher_notes')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('created_at', { ascending: false });
+
+      if (notesError) {
+        console.error('Koçluk notları çekilemedi:', notesError.message);
+      }
+
+      setStudentData(testData || {});
+      setFavDraft(Array.isArray(testData?.favorites) ? [...testData.favorites] : []);
+      setFavSearch('');
+      setSelectedStudentProfile(profileData || null);
+      setSelectedStudent(studentId);
+      setStudentNotes(notesData || []);
+    } catch (err) {
+      console.error('fetchStudentData hata:', err);
+      setMessage('Öğrenci verileri çekilemedi: ' + (err?.message || String(err)));
     }
-
-    // Profil bilgisi
-    const profileData = students.find((s) => s.id === studentId);
-
-    // Öğretmen koçluk notları
-    const { data: notesData, error: notesError } = await supabase
-      .from('teacher_notes')
-      .select('*')
-      .eq('student_id', studentId)
-      .order('created_at', { ascending: false });
-
-    if (notesError) {
-      console.error('Koçluk notları çekilemedi:', notesError.message);
-    }
-
-    setStudentData(testData || {});
-    setFavDraft(Array.isArray(testData?.favorites) ? [...testData.favorites] : []);
-    setFavSearch('');
-    setSelectedStudentProfile(profileData || null);
-    setSelectedStudent(studentId);
-    setStudentNotes(notesData || []);
     setLoading(false);
   };
 
