@@ -191,6 +191,14 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
   const [newLessonName, setNewLessonName] = useState('');
   const [newLessonRoom, setNewLessonRoom] = useState('');
 
+  // ---- Özerk Ders Programı Aracı State'leri (öğrenci bağımsız) ----
+  const [scheduleOwnerName, setScheduleOwnerName] = useState('');
+  const [scheduleOwnerClass, setScheduleOwnerClass] = useState('');
+  const [scheduleOwnerDepartment, setScheduleOwnerDepartment] = useState('');
+  const [scheduleOwnerDate, setScheduleOwnerDate] = useState(new Date().toISOString().split('T')[0]);
+  const [scheduleLessonLength, setScheduleLessonLength] = useState(10);
+  const [generatedScheduleLessons, setGeneratedScheduleLessons] = useState([]);
+
   // ---- Müfredat ve Ders Programı Planlama State'leri ----
   const [curriculumStudent, setCurriculumStudent] = useState(null);
   const [curriculumDate, setCurriculumDate] = useState(new Date().toISOString().split('T')[0]);
@@ -915,6 +923,131 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
     setMessage('Ders programı temizlendi.');
   };
 
+  // ---- Özerk Ders Programı Aracı ----
+
+  const generateStandaloneSchedule = () => {
+    if (!scheduleOwnerName.trim()) {
+      setMessage('Lütfen isim girin.');
+      return;
+    }
+    if (!scheduleOwnerClass.trim()) {
+      setMessage('Lütfen sınıf girin.');
+      return;
+    }
+    if (!scheduleOwnerDepartment.trim()) {
+      setMessage('Lütfen bölüm girin.');
+      return;
+    }
+
+    const days = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'];
+    const lessons = [];
+    const lessonsPerDay = Math.ceil(scheduleLessonLength / days.length);
+    let remaining = scheduleLessonLength;
+    let dayIndex = 0;
+
+    while (remaining > 0) {
+      const day = days[dayIndex % days.length];
+      const forToday = Math.min(remaining, lessonsPerDay);
+      for (let i = 0; i < forToday; i++) {
+        lessons.push({
+          id: `standalone-${Date.now()}-${i}`,
+          subject: `${scheduleOwnerDepartment} Ders ${lessons.length + 1}`,
+          topic: `Konu ${lessons.length + 1}`,
+          day,
+          order: i,
+        });
+      }
+      remaining -= forToday;
+      dayIndex += 1;
+    }
+
+    setGeneratedScheduleLessons(lessons);
+    setMessage(`${scheduleLessonLength} derslik program oluşturuldu.`);
+  };
+
+  const exportStandaloneScheduleToPDF = () => {
+    if (generatedScheduleLessons.length === 0) {
+      setMessage('Yazdıracağınız ders programı bulunamadı.');
+      return;
+    }
+
+    const printContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>${scheduleOwnerName} - Ders Programı</title>
+        <style>
+          body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 20px; }
+          .header { text-align: center; border-bottom: 2px solid #f97316; padding-bottom: 15px; margin-bottom: 25px; }
+          .student-info { display: flex; justify-content: space-between; background: #f8fafc; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th, td { border: 1px solid #d2dae8; padding: 10px; text-align: left; }
+          th { background: #f1f5f9; font-weight: bold; color: #0f172a; }
+          .subject { font-weight: bold; color: #f97316; }
+          .footer { margin-top: 30px; border-top: 1px solid #d2dae8; padding-top: 15px; font-size: 12px; color: #64748b; text-align: center; }
+          @media print { body { margin: 0; } .no-print { display: none; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <h1>Özerk Ders Programı</h1>
+          <p>Eğitimince.com • Öğretmen Paneli</p>
+        </div>
+
+        <div class="student-info">
+          <div>
+            <strong>İsim:</strong> ${scheduleOwnerName}<br>
+            <strong>Sınıf:</strong> ${scheduleOwnerClass}<br>
+            <strong>Bölüm:</strong> ${scheduleOwnerDepartment}
+          </div>
+          <div>
+            <strong>Tarih:</strong> ${scheduleOwnerDate}<br>
+            <strong>Toplam Ders:</strong> ${generatedScheduleLessons.length}
+          </div>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Ders</th>
+              <th>Konu</th>
+              <th>Gün</th>
+              <th>Sıra</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${generatedScheduleLessons.map((l) => `
+              <tr>
+                <td class="subject">${l.subject}</td>
+                <td>${l.topic}</td>
+                <td>${l.day}</td>
+                <td>${l.order + 1}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+
+        <div class="footer">
+          Oluşturulma Tarihi: ${new Date().toLocaleDateString('tr-TR')} •
+          Eğitimince.com Öğretmen Paneli
+        </div>
+      </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    printWindow.document.write(printContent);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+      printWindow.close();
+    }, 500);
+
+    setMessage('Ders programı yazdırma penceresi açıldı.');
+  };
+
   // ---- Müfredat ve Ders Programı Planlama ----
 
   const getWeekNumber = (dateStr) => {
@@ -1590,137 +1723,104 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
         </div>
       )}
 
-      {/* ---- 3. DERS PROGRAMI ---- */}
+      {/* ---- 3. DERS PROGRAMI (Özerk) ---- */}
       {activeTab === 'schedule' && (
         <div className="teacher-section">
           <div className="panel panel-lg mt-16">
-            <div className="panel-title"><FaCalendar /> Ders Programı Aracı</div>
+            <div className="panel-title"><FaCalendar /> Ders Programı Oluşturucu</div>
             <p className="tool-desc">
-              Tempoya göre günlük ders yoğunluğunu ayarlayın. Dersler otomatik olarak en boş güne atanır.
+              İsim, sınıf, bölüm, tarih ve ders sayısı girin. Program otomatik oluşturulur ve PDF olarak yazdırılabilir.
             </p>
 
-            <div className="tempo-selector">
-              <button
-                className={`tempo-btn ${scheduleTempo === 'hafif' ? 'active' : ''}`}
-                onClick={() => setScheduleTempo('hafif')}
-              >
-                Hafif <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
-              </button>
-              <button
-                className={`tempo-btn ${scheduleTempo === 'orta' ? 'active' : ''}`}
-                onClick={() => setScheduleTempo('orta')}
-              >
-                Orta <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
-              </button>
-              <button
-                className={`tempo-btn ${scheduleTempo === 'yüksek' ? 'active' : ''}`}
-                onClick={() => setScheduleTempo('yüksek')}
-              >
-                Yüksek <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
-              </button>
-            </div>
-
-            <div className="schedule-stats">
-              <div className="schedule-stat">
-                <div className="stat-number">{totalLessons()}</div>
-                <div className="stat-label">Toplam Ders</div>
+            <div className="grid-auto grid-2 mt-16">
+              <div className="field">
+                <label className="field-label">İsim Soyisim</label>
+                <input
+                  type="text"
+                  placeholder="Öğrenci / Öğretmen adı"
+                  value={scheduleOwnerName}
+                  onChange={(e) => setScheduleOwnerName(e.target.value)}
+                />
               </div>
-              <div className="schedule-stat">
-                <div className="stat-number">{tempoConfig.perWeek}</div>
-                <div className="stat-label">Haftalık Limit</div>
+              <div className="field">
+                <label className="field-label">Sınıf</label>
+                <input
+                  type="text"
+                  placeholder="Örn: 11-A Fen"
+                  value={scheduleOwnerClass}
+                  onChange={(e) => setScheduleOwnerClass(e.target.value)}
+                />
               </div>
-              <div className="schedule-stat">
-                <div className="stat-number">{tempoConfig.perDay}</div>
-                <div className="stat-label">Günlük Limit</div>
+              <div className="field">
+                <label className="field-label">Bölüm</label>
+                <input
+                  type="text"
+                  placeholder="Örn: Sayısal / MF"
+                  value={scheduleOwnerDepartment}
+                  onChange={(e) => setScheduleOwnerDepartment(e.target.value)}
+                />
               </div>
-            </div>
-
-            <div className="add-lesson-form mt-16">
-              <input
-                type="text"
-                placeholder="Ders adı (örn: Matematik)"
-                value={newLessonName}
-                onChange={(e) => setNewLessonName(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Sınıf / Salon"
-                value={newLessonRoom}
-                onChange={(e) => setNewLessonRoom(e.target.value)}
-              />
-              <button className="btn btn-primary btn-sm" onClick={addLesson}>
-                <FaPlus /> Ekle
-              </button>
-            </div>
-
-            <div className="schedule-grid-container mt-16">
-              <div className="schedule-grid">
-                <div className="schedule-day-header">Gün</div>
-                {WEEK_DAYS.map((day) => (
-                  <div key={day.key} className="schedule-day-header">
-                    {day.label}
-                  </div>
-                ))}
+              <div className="field">
+                <label className="field-label">Tarih</label>
+                <input
+                  type="date"
+                  value={scheduleOwnerDate}
+                  onChange={(e) => setScheduleOwnerDate(e.target.value)}
+                />
               </div>
-              <div className="schedule-grid">
-                <div className="schedule-day"><div className="day-label">Boş slots</div></div>
-                {WEEK_DAYS.map((day) => {
-                  const dayLessons = lessonsForDay(day.key);
-                  const isFull = dayLessonCount(day.key) >= tempoConfig.perDay;
-                  const isEmpty = dayLessons.length === 0;
-                  return (
-                    <div
-                      key={day.key}
-                      className={`schedule-day ${isEmpty ? 'empty' : ''} ${isFull ? 'full' : ''}`}
-                    >
-                      <div className="day-label">{day.label}</div>
-                      {isEmpty ? (
-                        <div className="empty-slot">Boş</div>
-                      ) : (
-                        dayLessons.map((lesson) => (
-                          <div
-                            key={lesson.id}
-                            className={`lesson-card ${tempoConfig.perDay <= 2 ? 'halflight' : tempoConfig.perDay >= 6 ? 'highload' : ''}`}
-                          >
-                            <div className="lesson-title">{lesson.name}</div>
-                            <div className="lesson-meta">
-                              <span>{lesson.room}</span>
-                              <button
-                                className="lesson-remove"
-                                onClick={() => removeLesson(lesson.id)}
-                                title="Çıkar"
-                              >
-                                ×
-                              </button>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                      {isFull && (
-                        <div className="day-full-badge">Dolu</div>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="field">
+                <label className="field-label">Ders Programı Uzunluğu (Toplam Ders)</label>
+                <input
+                  type="number"
+                  min="1"
+                  max="40"
+                  value={scheduleLessonLength}
+                  onChange={(e) => setScheduleLessonLength(Number(e.target.value) || 1)}
+                />
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 12 }}>
-              <button
-                className="btn btn-outline btn-sm"
-                onClick={autoDistribute}
-                disabled={scheduleLessons.length === 0}
-              >
-                <FaLayerGroup /> Otomatik Dağıt
+            <div style={{ display: 'flex', gap: 10, marginTop: 16 }}>
+              <button className="btn btn-primary" onClick={generateStandaloneSchedule}>
+                <FaLayerGroup /> Programı Oluştur
               </button>
               <button
-                className="btn btn-ghost btn-sm danger-ghost"
-                onClick={clearSchedule}
-                disabled={scheduleLessons.length === 0}
+                className="btn btn-outline"
+                onClick={exportStandaloneScheduleToPDF}
+                disabled={generatedScheduleLessons.length === 0}
               >
-                <FaTrash /> Temizle
+                <FaFileExcel /> PDF Olarak Yazdır
               </button>
             </div>
+
+            {generatedScheduleLessons.length > 0 && (
+              <div className="panel mt-16">
+                <div className="panel-title"><FaListOl /> Oluşturulan Ders Programı</div>
+                <p className="text-muted text-sm mb-16">
+                  {scheduleOwnerName} • {scheduleOwnerClass} • {scheduleOwnerDepartment} • {scheduleOwnerDate}
+                </p>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>#</th>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Ders</th>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Konu</th>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Gün</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {generatedScheduleLessons.map((lesson, index) => (
+                      <tr key={lesson.id} style={{ borderBottom: '1px solid #e4e9f2' }}>
+                        <td style={{ padding: '10px', fontWeight: '700' }}>{index + 1}</td>
+                        <td style={{ padding: '10px', fontWeight: '700', color: '#f97316' }}>{lesson.subject}</td>
+                        <td style={{ padding: '10px' }}>{lesson.topic}</td>
+                        <td style={{ padding: '10px' }}>{lesson.day}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}
