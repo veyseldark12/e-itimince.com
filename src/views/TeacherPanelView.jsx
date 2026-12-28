@@ -180,6 +180,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState('class-management');
 
   // ---- Ders Programı Aracı State'leri ----
   const [scheduleLessons, setScheduleLessons] = useState([]);
@@ -231,6 +232,27 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
     perWeek: Math.floor(base.perWeek * typeMod.perWeekMult * gradeMod.perWeekMult),
     label: base.label,
     color: base.color,
+  };
+
+  // Öğrenci detay sekmesinde AI analizi için yardımcı fonksiyonlar
+  const analysisResult = () => {
+    if (!selectedStudentProfile?.target_department || !studentData?.holland_result) return null;
+    return analyzeCompatibility(studentData.holland_result.top1, selectedStudentProfile.target_department);
+  };
+
+  const analysisColor = () => {
+    const r = analysisResult();
+    return r ? r.color : '#f59e0b';
+  };
+
+  const analysisStatus = () => {
+    const r = analysisResult();
+    return r ? r.status : '-';
+  };
+
+  const analysisMessage = () => {
+    const r = analysisResult();
+    return r ? r.message : '';
   };
 
   // Maarif model müfredat veritabanı: sınıf → ders → hafta bazlı konular
@@ -1130,6 +1152,16 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
       ))
     );
 
+  const TABS = [
+    { id: 'class-management', label: 'Sınıf Yönetimi', icon: FaClipboardList },
+    { id: 'student-details', label: 'Öğrenci Detayları', icon: FaUserGraduate },
+    { id: 'schedule', label: 'Ders Programı', icon: FaCalendar },
+    { id: 'curriculum', label: 'Müfredat Planı', icon: FaBook },
+    { id: 'analytics', label: 'Sınıf Analitiği', icon: FaChartPie },
+  ];
+
+  const isStudentTab = activeTab === 'student-details' && !!selectedStudent;
+
   return (
     <div className="animate-up">
       <PageHeader
@@ -1147,7 +1179,7 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
       {/* Mesaj Bildirim Alanı */}
       {message && (
         <div
-          className="note flex-between mb-16"
+          className="note flex-between mb-20"
           style={{ color: isSuccessMessage ? 'var(--success)' : 'var(--danger)' }}
         >
           <span>{message}</span>
@@ -1155,722 +1187,739 @@ export function TeacherPanelView({ userRole, allDepartments = [] }) {
         </div>
       )}
 
-      {/* ---- Ders Programı Aracı ---- */}
-      <div className="schedule-tool">
-        <div className="panel-title"><FaCalendar /> Ders Programı Aracı</div>
-        <p className="tool-desc">
-          Tempoya göre günlük ders yoğunluğunu ayarlayın. Dersler otomatik olarak en boş güne
-          atanır, istediğiniz gün arasında sürükleyip taşıyabilirsiniz.
-        </p>
-
-        {/* Tempo Seçicisi */}
-        <div className="tempo-selector">
+      {/* Sekme Navigasyonu */}
+      <div className="teacher-tabs">
+        {TABS.map((tab) => (
           <button
-            className={`tempo-btn ${scheduleTempo === 'hafif' ? 'active' : ''}`}
-            onClick={() => setScheduleTempo('hafif')}
-          >
-            Hafif <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
-          </button>
-          <button
-            className={`tempo-btn ${scheduleTempo === 'orta' ? 'active' : ''}`}
-            onClick={() => setScheduleTempo('orta')}
-          >
-            Orta <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
-          </button>
-          <button
-            className={`tempo-btn ${scheduleTempo === 'yüksek' ? 'active' : ''}`}
-            onClick={() => setScheduleTempo('yüksek')}
-          >
-            Yüksek <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
-          </button>
-        </div>
-
-        {/* Sınıf Türü ve Seviye Seçicisi */}
-        <div className="tempo-selector">
-            <div className="field" style={{ flex: 1, minWidth: 140 }}>
-            <label className="field-label">Sınıf Türü</label>
-            <select
-              value={scheduleClassType}
-              onChange={(e) => setScheduleClassType(e.target.value)}
-            >
-              <option value="sayısal">Sayısal</option>
-              <option value="sözel">Sözel</option>
-              <option value="eşit">Eşit Ağırlık</option>
-            </select>
-          </div>
-            <div className="field" style={{ flex: 1, minWidth: 120 }}>
-            <label className="field-label">Sınıf Seviyesi</label>
-            <select value={scheduleGrade} onChange={(e) => setScheduleGrade(e.target.value)}>
-              <option value="11">11. Sınıf</option>
-              <option value="12">12. Sınıf</option>
-            </select>
-          </div>
-          <button
-            className="btn btn-outline btn-sm"
+            key={tab.id}
+            className={`teacher-tab ${activeTab === tab.id ? 'active' : ''}`}
             onClick={() => {
-              setScheduleLessons([]);
-              setMessage('Sınıf türü/seviyesi değiştiği için program sıfırlandı.');
+              setActiveTab(tab.id);
+              if (tab.id !== 'student-details') setSelectedStudent(null);
             }}
           >
-            <FaTimes /> Sıfırla
+            <tab.icon /> {tab.label}
           </button>
-        </div>
-
-        {/* İstatistikler */}
-        <div className="schedule-stats">
-          <div className="schedule-stat">
-            <div className="stat-number">{totalLessons()}</div>
-            <div className="stat-label">Toplam Ders</div>
-          </div>
-          <div className="schedule-stat">
-            <div className="stat-number">{tempoConfig.perWeek}</div>
-            <div className="stat-label">Haftalık Limit</div>
-          </div>
-          <div className="schedule-stat">
-            <div className="stat-number">{tempoConfig.perDay}</div>
-            <div className="stat-label">Günlük Limit</div>
-          </div>
-        </div>
-
-        {/* Ders Ekleme Formu */}
-        <div className="add-lesson-form">
-          <input
-            type="text"
-            placeholder="Ders adı (örn: Matematik)"
-            value={newLessonName}
-            onChange={(e) => setNewLessonName(e.target.value)}
-          />
-          <input
-            type="text"
-            placeholder="Sınıf / Salon"
-            value={newLessonRoom}
-            onChange={(e) => setNewLessonRoom(e.target.value)}
-          />
-          <button className="btn btn-primary btn-sm" onClick={addLesson}>
-            <FaPlus /> Ekle
-          </button>
-        </div>
-
-        {/* Haftalık Program Izgarası */}
-        <div className="schedule-grid">
-          <div className="schedule-day-header">Gün</div>
-          {WEEK_DAYS.map((day) => (
-            <div key={day.key} className="schedule-day-header">
-              {day.label}
-            </div>
-          ))}
-        </div>
-
-        <div className="schedule-grid">
-          <div className="schedule-day"><div className="day-label">Boş slots</div></div>
-          {WEEK_DAYS.map((day) => {
-            const dayLessons = lessonsForDay(day.key);
-            const isFull = dayLessonCount(day.key) >= tempoConfig.perDay;
-            const isEmpty = dayLessons.length === 0;
-            return (
-              <div
-                key={day.key}
-                className={`schedule-day ${isEmpty ? 'empty' : ''} ${isFull ? 'full' : ''}`}
-              >
-                <div className="day-label">{day.label}</div>
-                {isEmpty ? (
-                  <div className="empty-slot">Boş</div>
-                ) : (
-                  dayLessons.map((lesson) => (
-                    <div
-                      key={lesson.id}
-                      className={`lesson-card ${tempoConfig.perDay <= 2 ? 'halflight' : tempoConfig.perDay >= 6 ? 'highload' : ''}`}
-                    >
-                      <div className="lesson-title">{lesson.name}</div>
-                      <div className="lesson-meta">
-                        <span>{lesson.room}</span>
-                        <button
-                          className="lesson-remove"
-                          onClick={() => removeLesson(lesson.id)}
-                          title="Çıkar"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    </div>
-                  ))
-                )}
-                {isFull && (
-                  <div className="day-full-badge">Dolu</div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 8 }}>
-          <button
-            className="btn btn-outline btn-sm"
-            onClick={autoDistribute}
-            disabled={scheduleLessons.length === 0}
-          >
-            <FaLayerGroup /> Otomatik Dağıt
-          </button>
-          <button
-            className="btn btn-ghost btn-sm"
-            onClick={clearSchedule}
-            disabled={scheduleLessons.length === 0}
-          >
-            <FaTrash /> Temizle
-          </button>
-        </div>
+        ))}
       </div>
 
-      {/* ---- Müfredat ve Ders Programı Planlama ---- */}
-      <div className="schedule-tool">
-        <div className="panel-title"><FaCalendar /> Müfredat ve Ders Programı Planlama</div>
-        <p className="tool-desc">
-          Öğrenciyi seçin, tarihi ayarlayın. O tarihte sınıf kademesinin Maarif müfredatındaki
-          hangi konuların olduğu hesaplanır. Holland ve öğrenme tipine göre ders saatleri özelleştirilir.
-        </p>
+      {/* ============================================================
+         SEKME İÇERİKLERİ
+         ============================================================ */}
 
-        {/* Öğrenci Seçimi */}
-        <div className="add-lesson-form">
-          <select
-            value={curriculumStudent ? curriculumStudent.id : ''}
-            onChange={(e) => {
-              const s = students.find((st) => st.id === e.target.value);
-              setCurriculumStudent(s || null);
-              setCurriculumLessons([]);
-            }}
-          >
-            <option value="">Öğrenci seçin...</option>
-            {students.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name || 'İsimsiz'} ({s.email})
-              </option>
-            ))}
-          </select>
-          <div className="field" style={{ flex: 1, minWidth: 160 }}>
-            <label className="field-label">Plan Tarihi</label>
-            <input
-              type="date"
-              value={curriculumDate}
-              onChange={(e) => setCurriculumDate(e.target.value)}
-            />
-          </div>
-          <button className="btn btn-primary btn-sm" onClick={generateCurriculum}>
-            <FaLayerGroup /> Müfredatı Oluştur
-          </button>
-        </div>
-
-        {/* Öğrenci Bilgi Kartı */}
-        {curriculumStudent && (
-          <div className="grid-auto grid-4 mt-16">
-            <div className="stat-tile">
-              <div className="stat-label">Öğrenci</div>
-              <div className="stat-value">{curriculumStudent.name || 'İsimsiz'}</div>
-            </div>
-            <div className="stat-tile">
-              <div className="stat-label">Sınıf</div>
-              <div className="stat-value">{curriculumStudent.target_grade || '11'}. Sınıf</div>
-            </div>
-            <div className="stat-tile">
-              <div className="stat-label">Bölüm</div>
-              <div className="stat-value text-accent">{curriculumStudent.target_department || 'Belirtilmemiş'}</div>
-            </div>
-            <div className="stat-tile">
-              <div className="stat-label">Hafta</div>
-              <div className="stat-value">{getWeekNumber(curriculumDate)}</div>
-            </div>
-          </div>
-        )}
-
-        {/* Müfredat Tablosu */}
-        {curriculumLessons.length > 0 && (
-          <div className="panel mt-16">
-            <div className="flex-between mb-16">
-              <h4 className="panel-title" style={{ margin: 0 }}><FaBook /> Haftalık Ders Dağılımı</h4>
-              <button className="btn btn-outline btn-sm" onClick={exportCurriculumToPDF}>
-                <FaFileExcel /> PDF Olarak Yazdır
-              </button>
-            </div>
-
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-              <thead>
-                <tr>
-                  <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Ders</th>
-                  <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Konu</th>
-                  <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Gün</th>
-                  <th style={{ textAlign: 'center', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Saat</th>
-                  <th style={{ textAlign: 'center', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Özel</th>
-                </tr>
-              </thead>
-              <tbody>
-                {curriculumLessons.map((l) => (
-                  <tr
-                    key={l.id}
-                    style={{
-                      borderBottom: '1px solid #e4e9f2',
-                      background: l.customized ? '#fffbeb' : 'transparent',
-                    }}
-                  >
-                    <td style={{ padding: '10px', fontWeight: '700', color: '#f97316' }}>{l.subject}</td>
-                    <td style={{ padding: '10px' }}>{l.topic}</td>
-                    <td style={{ padding: '10px' }}>{l.day || 'Planlanmadı'}</td>
-                    <td style={{ padding: '10px', textAlign: 'center', fontWeight: '700' }}>{l.hours} sa</td>
-                    <td style={{ padding: '10px', textAlign: 'center' }}>
-                      <button
-                        className="btn btn-ghost btn-sm"
-                        onClick={() => toggleLessonCustomize(l.id)}
-                        style={{ padding: '4px 8px', fontSize: '11px' }}
-                      >
-                        {l.customized ? 'Geri Al' : 'Özelleştir'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="note mt-16" style={{ background: '#fffbeb', borderColor: '#f59e0b', color: '#92400e' }}>
-              <strong>Toplam:</strong> {curriculumLessons.length} ders •
-              <strong>Toplam Saat:</strong> {curriculumLessons.reduce((s, l) => s + l.hours, 0)} sa •
-              Öğrenme tipi ve Holland türüne göre ders saatleri otomatik ayarlandı.
-            </div>
-          </div>
-        )}
-
-        {curriculumStudent && curriculumLessons.length === 0 && (
-          <div className="schedule-empty">
-            <p className="text-muted text-sm">Müfredat oluşturmak için "Müfredatı Oluştur" düğmesine tıklayın.</p>
-          </div>
-        )}
-      </div>
-
-      {/* Ana Grid Düzeni */}
-      <div className="grid-auto grid-2">
-        {/* SOL KOLON: Sınıf Oluşturma ve Sınıf Listesi */}
-        <div className="grid-auto">
-          {/* Yeni Sınıf Oluştur Kartı */}
-          <div className="panel">
-            <h4 className="panel-title"><FaBook /> Yeni Sınıf Oluştur</h4>
+      {/* ---- 1. SINIF YÖNETİMİ ---- */}
+      {activeTab === 'class-management' && (
+        <div className="teacher-section">
+          <div className="grid-auto grid-2 mt-16">
             <div className="grid-auto">
-              <input
-                type="text"
-                placeholder="Sınıf Adı (örn: 11-A Fen)"
-                value={newClassName}
-                onChange={(e) => setNewClassName(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Okul Adı"
-                value={schoolName}
-                onChange={(e) => setSchoolName(e.target.value)}
-              />
-              <div className="field">
-                <label className="field-label">Kapasite:</label>
-                <input
-                  type="number"
-                  value={capacity}
-                  onChange={(e) => setCapacity(e.target.value)}
-                  min="1"
-                />
-              </div>
-              <textarea
-                placeholder="Sınıf açıklaması..."
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-              />
-              <button className="btn btn-primary" onClick={createClass} disabled={loading}>
-                {loading ? 'İşleniyor...' : 'Sınıfı Oluştur'}
-              </button>
-            </div>
-          </div>
-
-          {/* Sınıflarım Listesi Kartı */}
-          <div className="panel">
-            <h4 className="panel-title"><FaClipboardList /> Sınıflarım</h4>
-            {classes.length === 0 ? (
-              <p className="text-muted text-sm text-center">Henüz kayıtlı sınıfınız bulunmuyor.</p>
-            ) : (
-              <div className="grid-auto">
-                {classes.map((c) => (
-                  <div
-                    key={c.id}
-                    className="list-row flex-between"
-                    onClick={() => fetchStudents(c.id)}
-                    style={selectedClass === c.id ? { borderColor: 'var(--accent)', background: 'var(--accent-soft)' } : undefined}
-                  >
-                    <div>
-                      <div className="td-strong">{c.name}</div>
-                      <div className="text-muted text-sm">{c.school_name || 'Okul belirtilmemiş'}</div>
-                    </div>
-                    <button
-                      onClick={(e) => { e.stopPropagation(); deleteClass(c.id); }}
-                      title="Sınıfı Sil"
-                      className="btn btn-ghost btn-sm"
-                    >
-                      <FaTrash />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* SAĞ KOLON: Öğrenci Yönetimi ve Detaylı Koçluk Analizi */}
-        <div>
-          {selectedClass ? (
-            <div className="grid-auto">
-              {/* Sınıf Öğrencileri Başlık ve Ekleme Paneli */}
-              <h4 className="block-title"><FaUserGraduate /> Sınıf Öğrencileri</h4>
-
-              <div className="toolbar">
-                <div className="field">
+              <div className="panel panel-lg">
+                <div className="panel-title"><FaBook /> Yeni Sınıf Oluştur</div>
+                <div className="grid-auto gap-16">
                   <input
                     type="text"
-                    placeholder="Öğrenci ara..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Sınıf Adı (örn: 11-A Fen)"
+                    value={newClassName}
+                    onChange={(e) => setNewClassName(e.target.value)}
                   />
-                </div>
-                <div className="field">
                   <input
-                    type="email"
-                    placeholder="Öğrenci e-postası..."
-                    value={studentEmail}
-                    onChange={(e) => setStudentEmail(e.target.value)}
+                    type="text"
+                    placeholder="Okul Adı"
+                    value={schoolName}
+                    onChange={(e) => setSchoolName(e.target.value)}
                   />
+                  <div className="field">
+                    <label className="field-label">Kapasite</label>
+                    <input
+                      type="number"
+                      value={capacity}
+                      onChange={(e) => setCapacity(e.target.value)}
+                      min="1"
+                    />
+                  </div>
+                  <textarea
+                    placeholder="Sınıf açıklaması..."
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                  <button className="btn btn-primary" onClick={createClass} disabled={loading}>
+                    {loading ? 'İşleniyor...' : 'Sınıfı Oluştur'}
+                  </button>
                 </div>
-                <button className="btn btn-primary" onClick={addStudent} disabled={loading}>
-                  <FaPlus /> Ekle
-                </button>
               </div>
 
-              {/* Öğrenci Listesi ve Seçilen Öğrenci Detay Paneli */}
-              <div className={selectedStudent ? 'grid-auto grid-2' : 'grid-auto'}>
-                {/* Öğrenci Listesi */}
-                <div className="panel">
-                  {filteredStudents.length === 0 ? (
-                    <p className="text-muted text-sm text-center">
-                      Bu sınıfta öğrenci bulunamadı veya arama sonucu eşleşmedi.
+              <div className="panel panel-lg mt-16">
+                <div className="panel-title"><FaClipboardList /> Sınıflarım</div>
+                {classes.length === 0 ? (
+                  <div className="empty-state">
+                    <div className="empty-icon"><FaClipboardList /></div>
+                    <h3 className="empty-title">Henüz Sınıfınız Yok</h3>
+                    <p className="text-muted">Yukarıdaki formdan ilk sınıfınızı oluşturun.</p>
+                  </div>
+                ) : (
+                  <div className="grid-auto gap-12">
+                    {classes.map((c) => (
+                      <div
+                        key={c.id}
+                        className={`class-row flex-between ${selectedClass === c.id ? 'selected' : ''}`}
+                        onClick={() => fetchStudents(c.id)}
+                      >
+                        <div>
+                          <div className="td-strong">{c.name}</div>
+                          <div className="text-muted text-sm">{c.school_name || 'Okul belirtilmemiş'}</div>
+                        </div>
+                        <button
+                          onClick={(e) => { e.stopPropagation(); deleteClass(c.id); }}
+                          title="Sınıfı Sil"
+                          className="btn btn-ghost btn-sm"
+                        >
+                          <FaTrash />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid-auto">
+              <div className="panel panel-lg">
+                <div className="panel-title"><FaUserGraduate /> Sınıfa Öğrenci Ekle</div>
+                <p className="tool-desc">
+                  Öğrencinin sistemde kayıtlı e-posta adresiyle sınıfınıza ekleyebilirsiniz.
+                  Öğrencinin önceden çözdüğü tüm testler ve tercih listesi otomatik olarak görünür.
+                </p>
+                <div className="add-student-form mt-16">
+                  <div className="field">
+                    <label className="field-label">Öğrenci E-posta Adresi</label>
+                    <input
+                      type="email"
+                      placeholder="öğrenci@okul.k12.tr"
+                      value={studentEmail}
+                      onChange={(e) => setStudentEmail(e.target.value)}
+                    />
+                  </div>
+                  <button className="btn btn-primary btn-full" onClick={addStudent} disabled={loading || !selectedClass}>
+                    {loading ? 'İşleniyor...' : <><FaPlus /> Öğrenciyi Sınıfa Ekle</>}
+                  </button>
+                  {selectedClass ? (
+                    <p className="text-muted text-sm mt-8">
+                      Seçili sınıf: <strong>{classes.find((c) => c.id === selectedClass)?.name}</strong>
                     </p>
                   ) : (
-                    <div className="grid-auto">
-                      {filteredStudents.map((s) => (
-                        <div
-                          key={s.id}
-                          className="list-row flex-between"
-                          onClick={() => fetchStudentData(s.id)}
-                          style={selectedStudent === s.id ? { borderColor: 'var(--violet)', background: 'var(--violet-soft)' } : undefined}
-                        >
-                          <div>
-                            <div className="td-strong">{s.name || 'İsimsiz Öğrenci'}</div>
-                            <div className="text-muted text-sm">{s.email}</div>
-                          </div>
-                          <button
-                            onClick={(e) => { e.stopPropagation(); removeStudent(s.id); }}
-                            title="Sınıftan Çıkar"
-                            className="btn btn-ghost btn-sm"
-                          >
-                            <FaTimes />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                    <p className="text-faint text-sm mt-8">
+                      Lütfen sol taraftan bir sınıf seçin.
+                    </p>
                   )}
                 </div>
+              </div>
 
-                {/* Seçilen Öğrenci Detay, Hedef, Test ve Koçluk Notları Paneli */}
-                {selectedStudent && (
-                  <div className="grid-auto">
-                    {/* Hedef Kartı */}
-                    <div className="panel">
-                      <h4 className="panel-title">
-                        <FaBullseye /> {selectedStudentProfile?.name || 'Öğrenci'} - Hedef Kartı
-                      </h4>
-                      <div className="grid-auto grid-2">
-                        <div className="stat-tile">
-                          <div className="stat-label">Hedef Üniversite</div>
-                          <div className="stat-value">
-                            {selectedStudentProfile?.target_university || 'Belirtilmemiş'}
-                          </div>
-                        </div>
-                        <div className="stat-tile">
-                          <div className="stat-label">Hedef Meslek</div>
-                          <div className="stat-value text-accent">
-                            {selectedStudentProfile?.target_department || 'Belirtilmemiş'}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Test Sonuçları & Uyum Analizi */}
-                    <div className="panel">
-                      <h4 className="panel-title"><FaChartBar /> Test Sonuçları & Uyum Analizi</h4>
-
-                      {studentData && Object.keys(studentData).length > 0 ? (
-                        <div className="grid-auto">
-                          <div className="stat-tile">
-                            <div className="stat-label">Holland Baskın Tip</div>
-                            <div className="stat-value">
-                              {studentData.holland_result?.top1
-                                ? `${hollandTypeName(studentData.holland_result.top1)} (${studentData.holland_result.top1})`
-                                : 'Henüz test verisi bulunmuyor'}
-                            </div>
-                          </div>
-
-                          {selectedStudentProfile?.target_department && studentData.holland_result ? (
-                            (() => {
-                              const analysis = analyzeCompatibility(studentData.holland_result.top1, selectedStudentProfile.target_department);
-                              if (analysis) {
-                                return (
-                                  <div className="chip" style={{ borderColor: analysis.color }}>
-                                    <div className="flex-between mb-16">
-                                      <strong style={{ color: analysis.color, display: 'inline-flex', alignItems: 'center', gap: '5px' }}><FaLightbulb /> Sistem AI Analizi</strong>
-                                      <span
-                                        className="tag"
-                                        style={{ background: analysis.color, color: 'var(--text-on-accent)', borderColor: 'transparent' }}
-                                      >
-                                        {analysis.status}
-                                      </span>
-                                    </div>
-                                    <div>{analysis.message}</div>
-                                  </div>
-                                );
-                              }
-                              return null;
-                            })()
-                          ) : (
-                            <div className="chip text-center">
-                              Detaylı uyum analizi için öğrencinin hem hedef meslek seçmesi hem de Holland kariyer testini tamamlaması gerekmektedir.
-                            </div>
-                          )}
-                        </div>
-                      ) : (
-                        <div className="empty-state">
-                          <div className="empty-title">Öğrenci henüz platformda test çözmemiş.</div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Tercih Listesi (Öğretmen Düzenleyebilir) */}
-                    <div className="panel">
-                      <h4 className="panel-title"><FaListOl /> Tercih Listesi ({favDraft.length})</h4>
-                      <p className="text-muted text-sm">
-                        Öğrencinin tercih sırasını düzenleyebilirsiniz. Üstteki bölümler daha yüksek önceliklidir.
+              {selectedClass && (
+                <div className="panel panel-lg mt-16">
+                  <div className="panel-title"><FaList /> Sınıf Öğrencileri</div>
+                  <div className="field mt-12">
+                    <input
+                      type="text"
+                      placeholder="Öğrenci ara..."
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                  </div>
+                  <div className="student-list mt-12">
+                    {filteredStudents.length === 0 ? (
+                      <p className="text-muted text-sm text-center">
+                        Bu sınıfta öğrenci bulunamadı veya arama sonucu eşleşmedi.
                       </p>
+                    ) : (
+                      <div className="grid-auto gap-10">
+                        {filteredStudents.map((s) => (
+                          <div
+                            key={s.id}
+                            className={`student-row flex-between ${selectedStudent === s.id ? 'selected' : ''}`}
+                            onClick={() => {
+                              setActiveTab('student-details');
+                              fetchStudentData(s.id);
+                            }}
+                          >
+                            <div>
+                              <div className="td-strong">{s.name || 'İsimsiz Öğrenci'}</div>
+                              <div className="text-muted text-sm">{s.email}</div>
+                            </div>
+                            <button
+                              onClick={(e) => { e.stopPropagation(); removeStudent(s.id); }}
+                              title="Sınıftan Çıkar"
+                              className="btn btn-ghost btn-sm danger-ghost"
+                            >
+                              <FaTimes />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
-                      {favDraft.length === 0 ? (
-                        <p className="text-muted text-sm mt-8">Öğrencinin tercih listesi boş.</p>
-                      ) : (
-                        <div className="grid-auto mt-8">
-                          {favDraft.map((id, index) => {
-                            const dept = allDepartments.find((d) => d.id === id);
-                            return (
-                              <div key={id} className="list-row flex-between" style={{ padding: '10px 14px' }}>
-                                <div style={{ minWidth: 0 }}>
-                                  <div className="td-strong">{index + 1}. {dept ? dept.name : id}</div>
-                                  <div className="text-muted text-sm">
-                                    {dept ? `${dept.uniName} • ${dept.type} • Sıra: ${dept.rank2025}` : 'Bölüm bulunamadı'}
-                                  </div>
-                                </div>
-                                <div style={{ display: 'flex', gap: 6 }}>
-                                  <button
-                                    className="btn btn-ghost btn-sm"
-                                    disabled={index === 0}
-                                    onClick={() => moveFavorite(index, -1)}
-                                    title="Yukarı taşı"
-                                  >
-                                    <FaArrowUp />
-                                  </button>
-                                  <button
-                                    className="btn btn-ghost btn-sm"
-                                    disabled={index === favDraft.length - 1}
-                                    onClick={() => moveFavorite(index, 1)}
-                                    title="Aşağı taşı"
-                                  >
-                                    <FaArrowDown />
-                                  </button>
-                                  <button
-                                    className="btn btn-ghost btn-sm"
-                                    onClick={() => removeFavorite(id)}
-                                    title="Listeden çıkar"
-                                  >
-                                    <FaTimes />
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Tercih listesine bölüm ekleme */}
-                      <div className="toolbar mt-16">
-                        <div className="field">
-                          <input
-                            type="text"
-                            placeholder="Bölüm ekle: üniversite veya bölüm adı ara..."
-                            value={favSearch}
-                            onChange={(e) => setFavSearch(e.target.value)}
-                          />
+      {/* ---- 2. ÖĞRENCİ DETAYLARI ---- */}
+      {activeTab === 'student-details' && (
+        <div className="teacher-section">
+          {!selectedStudent ? (
+            <div className="empty-state mt-16">
+              <div className="empty-icon"><FaUserGraduate /></div>
+              <h3 className="empty-title">Öğrenci Seçilmedi</h3>
+              <p className="text-muted">
+                Sınıf Yönetimi sekmesinden bir öğrenciye tıklayarak detaylı bilgileri görüntüleyebilirsiniz.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="grid-auto grid-2 mt-16">
+                <div className="grid-auto">
+                  {/* Hedef Kartı */}
+                  <div className="panel panel-lg">
+                    <div className="panel-title"><FaBullseye /> Öğrenci Hedefleri</div>
+                    <div className="grid-auto grid-2 gap-12">
+                      <div className="stat-tile">
+                        <div className="stat-label">Hedef Üniversite</div>
+                        <div className="stat-value">
+                          {selectedStudentProfile?.target_university || 'Belirtilmemiş'}
                         </div>
                       </div>
-
-                      {favSearch.trim().length >= 2 && (
-                        <div className="grid-auto">
-                          {deptSearchResults.length === 0 ? (
-                            <p className="text-muted text-sm">Eşleşen bölüm bulunamadı.</p>
-                          ) : (
-                            deptSearchResults.slice(0, 8).map((d) => (
-                              <div key={d.id} className="list-row flex-between" style={{ padding: '10px 14px' }}>
-                                <div style={{ minWidth: 0 }}>
-                                  <div className="td-strong">{d.name}</div>
-                                  <div className="text-muted text-sm">
-                                    {d.uniName} • {d.type} • Sıra: {d.rank2025}
-                                  </div>
-                                </div>
-                                <button className="btn btn-outline btn-sm" onClick={() => addFavorite(d.id)}>
-                                  <FaPlus /> Ekle
-                                </button>
-                              </div>
-                            ))
-                          )}
+                      <div className="stat-tile">
+                        <div className="stat-label">Hedef Meslek / Bölüm</div>
+                        <div className="stat-value text-accent">
+                          {selectedStudentProfile?.target_department || 'Belirtilmemiş'}
                         </div>
-                      )}
-
-                      <button className="btn btn-primary mt-16" onClick={saveFavorites} disabled={savingFav}>
-                        <FaSave /> {savingFav ? 'Kaydediliyor...' : 'Tercih Listesini Kaydet'}
-                      </button>
+                      </div>
                     </div>
+                  </div>
 
-                    {/* Koçluk Notları Bölümü */}
-                    <div className="panel">
-                      <h4 className="panel-title"><FaStickyNote /> Koçluk Notları & Görüşmeler</h4>
-                      <textarea
-                        placeholder="Öğrenci hakkında özel koçluk notu yazın..."
-                        value={newNoteText}
-                        onChange={(e) => setNewNoteText(e.target.value)}
-                      />
-                      <button className="btn btn-primary btn-sm mt-8" onClick={addTeacherNote}>
-                        Notu Kaydet
-                      </button>
-
-                      <div className="grid-auto mt-16">
-                        {studentNotes.length === 0 ? (
-                          <p className="text-muted text-sm text-center">Bu öğrenci için henüz not eklenmemiş.</p>
+                  {/* Test Sonuçları & Uyum Analizi */}
+                  <div className="panel panel-lg mt-16">
+                    <div className="panel-title"><FaChartBar /> Test Sonuçları & Uyum Analizi</div>
+                    {studentData && Object.keys(studentData).length > 0 ? (
+                      <div className="grid-auto gap-12">
+                        <div className="stat-tile">
+                          <div className="stat-label">Holland Baskın Tip</div>
+                          <div className="stat-value">
+                            {studentData.holland_result?.top1
+                              ? `${hollandTypeName(studentData.holland_result.top1)} (${studentData.holland_result.top1})`
+                              : 'Henüz test verisi bulunmuyor'}
+                          </div>
+                        </div>
+                        {selectedStudentProfile?.target_department && studentData.holland_result ? (
+                          <div className="chip analysis-chip">
+                            <div className="flex-between mb-12">
+                              <strong style={{ color: analysisColor(), display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                <FaLightbulb /> Sistem AI Analizi
+                              </strong>
+                              <span
+                                className="tag"
+                                style={{ background: analysisColor(), color: 'var(--text-on-accent)', borderColor: 'transparent' }}
+                              >
+                                {analysisStatus()}
+                              </span>
+                            </div>
+                            <div>{analysisMessage()}</div>
+                          </div>
                         ) : (
-                          studentNotes.map((n) => (
-                            <div key={n.id} className="chip">
-                              <div style={{ whiteSpace: 'pre-wrap' }}>{n.note}</div>
-                              <div className="flex-between mt-8 text-faint text-sm">
-                                <span>{new Date(n.created_at).toLocaleString('tr-TR')}</span>
-                                <button className="btn btn-ghost btn-sm" onClick={() => deleteTeacherNote(n.id)}>
-                                  <FaTrash /> Sil
+                          <div className="chip text-center">
+                            Detaylı uyum analizi için öğrencinin hem hedef meslek seçmesi hem de Holland kariyer testini tamamlaması gerekmektedir.
+                          </div>
+                        )}
+                      </div>
+                    ) : (
+                      <div className="empty-state">
+                        <div className="empty-title">Öğrenci henüz platformda test çözmemiş.</div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Tercih Listesi */}
+                  <div className="panel panel-lg mt-16">
+                    <div className="panel-title"><FaListOl /> Tercih Listesi ({favDraft.length})</div>
+                    <p className="tool-desc">
+                      Öğrencinin tercih sırasını düzenleyebilirsiniz. Üstteki bölümler daha yüksek önceliklidir.
+                    </p>
+                    {favDraft.length === 0 ? (
+                      <p className="text-muted text-sm mt-12">Öğrencinin tercih listesi boş.</p>
+                    ) : (
+                      <div className="grid-auto gap-10 mt-12">
+                        {favDraft.map((id, index) => {
+                          const dept = allDepartments.find((d) => d.id === id);
+                          return (
+                            <div key={id} className="fav-row flex-between" style={{ padding: '12px 16px' }}>
+                              <div style={{ minWidth: 0 }}>
+                                <div className="td-strong">{index + 1}. {dept ? dept.name : id}</div>
+                                <div className="text-muted text-sm">
+                                  {dept ? `${dept.uniName} • ${dept.type} • Sıra: ${dept.rank2025}` : 'Bölüm bulunamadı'}
+                                </div>
+                              </div>
+                              <div style={{ display: 'flex', gap: 6 }}>
+                                <button
+                                  className="btn btn-ghost btn-sm"
+                                  disabled={index === 0}
+                                  onClick={() => moveFavorite(index, -1)}
+                                  title="Yukarı taşı"
+                                >
+                                  <FaArrowUp />
+                                </button>
+                                <button
+                                  className="btn btn-ghost btn-sm"
+                                  disabled={index === favDraft.length - 1}
+                                  onClick={() => moveFavorite(index, 1)}
+                                  title="Aşağı taşı"
+                                >
+                                  <FaArrowDown />
+                                </button>
+                                <button
+                                  className="btn btn-ghost btn-sm danger-ghost"
+                                  onClick={() => removeFavorite(id)}
+                                  title="Listeden çıkar"
+                                >
+                                  <FaTimes />
                                 </button>
                               </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <div className="toolbar mt-16">
+                      <div className="field">
+                        <input
+                          type="text"
+                          placeholder="Bölüm ekle: üniversite veya bölüm adı ara..."
+                          value={favSearch}
+                          onChange={(e) => setFavSearch(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    {favSearch.trim().length >= 2 && (
+                      <div className="grid-auto gap-10 mt-12">
+                        {deptSearchResults.length === 0 ? (
+                          <p className="text-muted text-sm">Eşleşen bölüm bulunamadı.</p>
+                        ) : (
+                          deptSearchResults.slice(0, 8).map((d) => (
+                            <div key={d.id} className="fav-row flex-between" style={{ padding: '12px 16px' }}>
+                              <div style={{ minWidth: 0 }}>
+                                <div className="td-strong">{d.name}</div>
+                                <div className="text-muted text-sm">
+                                  {d.uniName} • {d.type} • Sıra: {d.rank2025}
+                                </div>
+                              </div>
+                              <button className="btn btn-outline btn-sm" onClick={() => addFavorite(d.id)}>
+                                <FaPlus /> Ekle
+                              </button>
                             </div>
                           ))
                         )}
                       </div>
+                    )}
+                    <button className="btn btn-primary btn-full mt-16" onClick={saveFavorites} disabled={savingFav}>
+                      <FaSave /> {savingFav ? 'Kaydediliyor...' : 'Tercih Listesini Kaydet'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid-auto">
+                  {/* Koçluk Notları */}
+                  <div className="panel panel-lg">
+                    <div className="panel-title"><FaStickyNote /> Koçluk Notları & Görüşmeler</div>
+                    <textarea
+                      placeholder="Öğrenci hakkında özel koçluk notu yazın..."
+                      value={newNoteText}
+                      onChange={(e) => setNewNoteText(e.target.value)}
+                    />
+                    <button className="btn btn-primary btn-sm mt-12" onClick={addTeacherNote}>
+                      Notu Kaydet
+                    </button>
+                    <div className="notes-list mt-16">
+                      {studentNotes.length === 0 ? (
+                        <p className="text-muted text-sm text-center">Bu öğrenci için henüz not eklenmemiş.</p>
+                      ) : (
+                        studentNotes.map((n) => (
+                          <div key={n.id} className="note-card">
+                            <div style={{ whiteSpace: 'pre-wrap' }}>{n.note}</div>
+                            <div className="flex-between mt-8 text-faint text-sm">
+                              <span>{new Date(n.created_at).toLocaleString('tr-TR')}</span>
+                              <button className="btn btn-ghost btn-sm danger-ghost" onClick={() => deleteTeacherNote(n.id)}>
+                                <FaTrash /> Sil
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
                     </div>
                   </div>
-                )}
+                </div>
               </div>
+            </>
+          )}
+        </div>
+      )}
 
-              {/* Sınıf Analitiği & Özet */}
-              <div className="panel">
+      {/* ---- 3. DERS PROGRAMI ---- */}
+      {activeTab === 'schedule' && (
+        <div className="teacher-section">
+          <div className="panel panel-lg mt-16">
+            <div className="panel-title"><FaCalendar /> Ders Programı Aracı</div>
+            <p className="tool-desc">
+              Tempoya göre günlük ders yoğunluğunu ayarlayın. Dersler otomatik olarak en boş güne atanır.
+            </p>
+
+            <div className="tempo-selector">
+              <button
+                className={`tempo-btn ${scheduleTempo === 'hafif' ? 'active' : ''}`}
+                onClick={() => setScheduleTempo('hafif')}
+              >
+                Hafif <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
+              </button>
+              <button
+                className={`tempo-btn ${scheduleTempo === 'orta' ? 'active' : ''}`}
+                onClick={() => setScheduleTempo('orta')}
+              >
+                Orta <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
+              </button>
+              <button
+                className={`tempo-btn ${scheduleTempo === 'yüksek' ? 'active' : ''}`}
+                onClick={() => setScheduleTempo('yüksek')}
+              >
+                Yüksek <span className="tempo-badge">(günde max {tempoConfig.perDay})</span>
+              </button>
+            </div>
+
+            <div className="schedule-stats">
+              <div className="schedule-stat">
+                <div className="stat-number">{totalLessons()}</div>
+                <div className="stat-label">Toplam Ders</div>
+              </div>
+              <div className="schedule-stat">
+                <div className="stat-number">{tempoConfig.perWeek}</div>
+                <div className="stat-label">Haftalık Limit</div>
+              </div>
+              <div className="schedule-stat">
+                <div className="stat-number">{tempoConfig.perDay}</div>
+                <div className="stat-label">Günlük Limit</div>
+              </div>
+            </div>
+
+            <div className="add-lesson-form mt-16">
+              <input
+                type="text"
+                placeholder="Ders adı (örn: Matematik)"
+                value={newLessonName}
+                onChange={(e) => setNewLessonName(e.target.value)}
+              />
+              <input
+                type="text"
+                placeholder="Sınıf / Salon"
+                value={newLessonRoom}
+                onChange={(e) => setNewLessonRoom(e.target.value)}
+              />
+              <button className="btn btn-primary btn-sm" onClick={addLesson}>
+                <FaPlus /> Ekle
+              </button>
+            </div>
+
+            <div className="schedule-grid-container mt-16">
+              <div className="schedule-grid">
+                <div className="schedule-day-header">Gün</div>
+                {WEEK_DAYS.map((day) => (
+                  <div key={day.key} className="schedule-day-header">
+                    {day.label}
+                  </div>
+                ))}
+              </div>
+              <div className="schedule-grid">
+                <div className="schedule-day"><div className="day-label">Boş slots</div></div>
+                {WEEK_DAYS.map((day) => {
+                  const dayLessons = lessonsForDay(day.key);
+                  const isFull = dayLessonCount(day.key) >= tempoConfig.perDay;
+                  const isEmpty = dayLessons.length === 0;
+                  return (
+                    <div
+                      key={day.key}
+                      className={`schedule-day ${isEmpty ? 'empty' : ''} ${isFull ? 'full' : ''}`}
+                    >
+                      <div className="day-label">{day.label}</div>
+                      {isEmpty ? (
+                        <div className="empty-slot">Boş</div>
+                      ) : (
+                        dayLessons.map((lesson) => (
+                          <div
+                            key={lesson.id}
+                            className={`lesson-card ${tempoConfig.perDay <= 2 ? 'halflight' : tempoConfig.perDay >= 6 ? 'highload' : ''}`}
+                          >
+                            <div className="lesson-title">{lesson.name}</div>
+                            <div className="lesson-meta">
+                              <span>{lesson.room}</span>
+                              <button
+                                className="lesson-remove"
+                                onClick={() => removeLesson(lesson.id)}
+                                title="Çıkar"
+                              >
+                                ×
+                              </button>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                      {isFull && (
+                        <div className="day-full-badge">Dolu</div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 12 }}>
+              <button
+                className="btn btn-outline btn-sm"
+                onClick={autoDistribute}
+                disabled={scheduleLessons.length === 0}
+              >
+                <FaLayerGroup /> Otomatik Dağıt
+              </button>
+              <button
+                className="btn btn-ghost btn-sm danger-ghost"
+                onClick={clearSchedule}
+                disabled={scheduleLessons.length === 0}
+              >
+                <FaTrash /> Temizle
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---- 4. MÜFREDAT PLANI ---- */}
+      {activeTab === 'curriculum' && (
+        <div className="teacher-section">
+          <div className="panel panel-lg mt-16">
+            <div className="panel-title"><FaBook /> Müfredat ve Ders Programı Planlama</div>
+            <p className="tool-desc">
+              Öğrenciyi seçin, tarihi ayarlayın. O tarihte sınıf kademesinin Maarif müfredatındaki
+              hangi konuların olduğu hesaplanır. Holland ve öğrenme tipine göre ders saatleri özelleştirilir.
+            </p>
+
+            <div className="add-student-form mt-16">
+              <select
+                value={curriculumStudent ? curriculumStudent.id : ''}
+                onChange={(e) => {
+                  const s = students.find((st) => st.id === e.target.value);
+                  setCurriculumStudent(s || null);
+                  setCurriculumLessons([]);
+                }}
+              >
+                <option value="">Öğrenci seçin...</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name || 'İsimsiz'} ({s.email})
+                  </option>
+                ))}
+              </select>
+              <div className="field">
+                <label className="field-label">Plan Tarihi</label>
+                <input
+                  type="date"
+                  value={curriculumDate}
+                  onChange={(e) => setCurriculumDate(e.target.value)}
+                />
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={generateCurriculum}>
+                <FaLayerGroup /> Müfredatı Oluştur
+              </button>
+            </div>
+
+            {curriculumStudent && (
+              <div className="grid-auto grid-4 mt-16">
+                <div className="stat-tile">
+                  <div className="stat-label">Öğrenci</div>
+                  <div className="stat-value">{curriculumStudent.name || 'İsimsiz'}</div>
+                </div>
+                <div className="stat-tile">
+                  <div className="stat-label">Sınıf</div>
+                  <div className="stat-value">{curriculumStudent.target_grade || '11'}. Sınıf</div>
+                </div>
+                <div className="stat-tile">
+                  <div className="stat-label">Bölüm</div>
+                  <div className="stat-value text-accent">{curriculumStudent.target_department || 'Belirtilmemiş'}</div>
+                </div>
+                <div className="stat-tile">
+                  <div className="stat-label">Hafta</div>
+                  <div className="stat-value">{getWeekNumber(curriculumDate)}</div>
+                </div>
+              </div>
+            )}
+
+            {curriculumLessons.length > 0 && (
+              <div className="panel mt-16">
                 <div className="flex-between mb-16">
-                  <h4 className="panel-title" style={{ margin: 0 }}><FaChartPie /> Sınıf Analitiği & Özet</h4>
-                  <button className="btn btn-outline btn-sm" onClick={exportClassToExcel}>
-                    <FaFileExcel /> Excel'e Aktar
+                  <h4 className="panel-title" style={{ margin: 0 }}><FaBook /> Haftalık Ders Dağılımı</h4>
+                  <button className="btn btn-outline btn-sm" onClick={exportCurriculumToPDF}>
+                    <FaFileExcel /> PDF Olarak Yazdır
                   </button>
                 </div>
 
-                <div className="grid-auto grid-4">
-                  <div className="stat-tile">
-                    <div className="stat-label">Toplam Öğrenci</div>
-                    <div className="stat-value">{classStats.total}</div>
-                  </div>
-                  <div className="stat-tile">
-                    <div className="stat-label">Test Tamamlayan</div>
-                    <div className="stat-value">{classStats.completed}</div>
-                    <div className="text-muted text-sm">%{completionRate} oran</div>
-                  </div>
-                  <div className="stat-tile">
-                    <div className="stat-label">Uyumlu Hedef</div>
-                    <div className="stat-value" style={{ color: 'var(--success)' }}>{classStats.compatible}</div>
-                  </div>
-                  <div className="stat-tile">
-                    <div className="stat-label">Dikkat Gereken</div>
-                    <div className="stat-value" style={{ color: 'var(--accent)' }}>{classStats.attention}</div>
-                  </div>
-                </div>
-
-                <div className="progress mt-16" title={`Test tamamlama oranı: %${completionRate}`}>
-                  <span style={{ width: `${completionRate}%` }} />
-                </div>
-
-                <div className="grid-auto grid-3 mt-16">
-                  <div className="stat-tile">
-                    <div className="stat-label">Holland Tipi Dağılımı</div>
-                    {renderRanking(
-                      topEntries(classStats.hollandCounts, 3).map(([k, v]) => [`${hollandTypeName(k)} (${k})`, v])
-                    )}
-                  </div>
-                  <div className="stat-tile">
-                    <div className="stat-label">En Çok Hedeflenen Üniversite</div>
-                    {renderRanking(topEntries(classStats.uniCounts, 3))}
-                  </div>
-                  <div className="stat-tile">
-                    <div className="stat-label">En Çok Hedeflenen Bölüm</div>
-                    {renderRanking(topEntries(classStats.deptCounts, 3))}
-                  </div>
-                  <div className="stat-tile">
-                    <div className="stat-label">En Çok Favorilenen Bölüm</div>
-                    {renderRanking(favTopEntries)}
-                  </div>
-                </div>
-              </div>
-
-              {/* Sınıfa Duyuru & Toplu Öneri */}
-              <div className="panel">
-                <h4 className="panel-title"><FaBullhorn /> Sınıfa Duyuru & Toplu Öneri</h4>
-                <p className="text-muted text-sm">
-                  Gönderdiğiniz mesajlar öğrencilerin "Sınıfım" sayfasındaki öğretmen notları alanında görünür.
-                </p>
-                <div className="field mt-8">
-                  <label className="field-label">Alıcı</label>
-                  <select value={announcementTarget} onChange={(e) => setAnnouncementTarget(e.target.value)}>
-                    <option value="class">Tüm Sınıf ({students.length} öğrenci)</option>
-                    {students.map((s) => (
-                      <option key={s.id} value={s.id}>{s.name || s.email}</option>
+                <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+                  <thead>
+                    <tr>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Ders</th>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Konu</th>
+                      <th style={{ textAlign: 'left', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Gün</th>
+                      <th style={{ textAlign: 'center', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Saat</th>
+                      <th style={{ textAlign: 'center', padding: '10px', borderBottom: '2px solid #d2dae8' }}>Özel</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {curriculumLessons.map((l) => (
+                      <tr
+                        key={l.id}
+                        style={{
+                          borderBottom: '1px solid #e4e9f2',
+                          background: l.customized ? '#fffbeb' : 'transparent',
+                        }}
+                      >
+                        <td style={{ padding: '10px', fontWeight: '700', color: '#f97316' }}>{l.subject}</td>
+                        <td style={{ padding: '10px' }}>{l.topic}</td>
+                        <td style={{ padding: '10px' }}>{l.day || 'Planlanmadı'}</td>
+                        <td style={{ padding: '10px', textAlign: 'center', fontWeight: '700' }}>{l.hours} sa</td>
+                        <td style={{ padding: '10px', textAlign: 'center' }}>
+                          <button
+                            className="btn btn-ghost btn-sm"
+                            onClick={() => toggleLessonCustomize(l.id)}
+                            style={{ padding: '4px 8px', fontSize: '11px' }}
+                          >
+                            {l.customized ? 'Geri Al' : 'Özelleştir'}
+                          </button>
+                        </td>
+                      </tr>
                     ))}
-                  </select>
+                  </tbody>
+                </table>
+
+                <div className="note mt-16" style={{ background: '#fffbeb', borderColor: '#f59e0b', color: '#92400e' }}>
+                  <strong>Toplam:</strong> {curriculumLessons.length} ders •
+                  <strong>Toplam Saat:</strong> {curriculumLessons.reduce((s, l) => s + l.hours, 0)} sa •
+                  Öğrenme tipi ve Holland türüne göre ders saatleri otomatik ayarlandı.
                 </div>
-                <textarea
-                  placeholder="Duyuru veya toplu öneri metnini yazın..."
-                  value={announcementText}
-                  onChange={(e) => setAnnouncementText(e.target.value)}
-                />
-                <button
-                  className="btn btn-primary btn-sm mt-8"
-                  onClick={sendAnnouncement}
-                  disabled={sendingAnnouncement}
-                >
-                  <FaBullhorn /> {sendingAnnouncement ? 'Gönderiliyor...' : 'Gönder'}
-                </button>
+              </div>
+            )}
+
+            {curriculumStudent && curriculumLessons.length === 0 && (
+              <div className="schedule-empty mt-16">
+                <p className="text-muted text-sm">Müfredat oluşturmak için "Müfredatı Oluştur" düğmesine tıklayın.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ---- 5. SINIF ANALİZİ ---- */}
+      {activeTab === 'analytics' && selectedClass && (
+        <div className="teacher-section">
+          <div className="panel panel-lg mt-16">
+            <div className="panel-title"><FaChartPie /> Sınıf Analitiği & Özet</div>
+            <button className="btn btn-outline btn-sm mt-12" onClick={exportClassToExcel}>
+              <FaFileExcel /> Excel'e Aktar
+            </button>
+
+            <div className="grid-auto grid-4 mt-16">
+              <div className="stat-tile">
+                <div className="stat-label">Toplam Öğrenci</div>
+                <div className="stat-value">{classStats.total}</div>
+              </div>
+              <div className="stat-tile">
+                <div className="stat-label">Test Tamamlayan</div>
+                <div className="stat-value">{classStats.completed}</div>
+                <div className="text-muted text-sm">%{completionRate} oran</div>
+              </div>
+              <div className="stat-tile">
+                <div className="stat-label">Uyumlu Hedef</div>
+                <div className="stat-value" style={{ color: 'var(--success)' }}>{classStats.compatible}</div>
+              </div>
+              <div className="stat-tile">
+                <div className="stat-label">Dikkat Gereken</div>
+                <div className="stat-value" style={{ color: 'var(--accent)' }}>{classStats.attention}</div>
               </div>
             </div>
-          ) : (
-            <div className="empty-state">
-              <div className="empty-icon"><FaClipboardList /></div>
-              <h3 className="empty-title">Sınıf Seçilmedi</h3>
-              <p className="text-muted">
-                Öğrencileri, hedef analizlerini ve koçluk notlarını görüntülemek için sol taraftaki listeden bir sınıf seçin.
-              </p>
+
+            <div className="progress mt-16" title={`Test tamamlama oranı: %${completionRate}`}>
+              <span style={{ width: `${completionRate}%` }} />
             </div>
-          )}
+
+            <div className="grid-auto grid-3 mt-16">
+              <div className="stat-tile">
+                <div className="stat-label">Holland Tipi Dağılımı</div>
+                {renderRanking(
+                  topEntries(classStats.hollandCounts, 3).map(([k, v]) => [`${hollandTypeName(k)} (${k})`, v])
+                )}
+              </div>
+              <div className="stat-tile">
+                <div className="stat-label">En Çok Hedeflenen Üniversite</div>
+                {renderRanking(topEntries(classStats.uniCounts, 3))}
+              </div>
+              <div className="stat-tile">
+                <div className="stat-label">En Çok Hedeflenen Bölüm</div>
+                {renderRanking(topEntries(classStats.deptCounts, 3))}
+              </div>
+              <div className="stat-tile">
+                <div className="stat-label">En Çok Favorilenen Bölüm</div>
+                {renderRanking(favTopEntries)}
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* ---- Duyurular (her sekmede erişilebilir) ---- */}
+      {students.length > 0 && (
+        <div className="teacher-section">
+          <div className="panel panel-lg mt-16">
+            <div className="panel-title"><FaBullhorn /> Sınıfa Duyuru & Toplu Öneri</div>
+            <p className="tool-desc">
+              Gönderdiğiniz mesajlar öğrencilerin "Sınıfım" sayfasındaki öğretmen notları alanında görünür.
+            </p>
+            <div className="field mt-12">
+              <label className="field-label">Alıcı</label>
+              <select value={announcementTarget} onChange={(e) => setAnnouncementTarget(e.target.value)}>
+                <option value="class">Tüm Sınıf ({students.length} öğrenci)</option>
+                {students.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name || s.email}</option>
+                ))}
+              </select>
+            </div>
+            <textarea
+              placeholder="Duyuru veya toplu öneri metnini yazın..."
+              value={announcementText}
+              onChange={(e) => setAnnouncementText(e.target.value)}
+            />
+            <button
+              className="btn btn-primary btn-sm mt-12"
+              onClick={sendAnnouncement}
+              disabled={sendingAnnouncement}
+            >
+              <FaBullhorn /> {sendingAnnouncement ? 'Gönderiliyor...' : 'Gönder'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Sınıf seçilmeden analytics uyarısı */}
+      {activeTab === 'analytics' && !selectedClass && (
+        <div className="empty-state mt-16">
+          <div className="empty-icon"><FaClipboardList /></div>
+          <h3 className="empty-title">Sınıf Seçilmedi</h3>
+          <p className="text-muted">
+            Sınıf Yönetimi sekmesinden bir sınıf seçerek analitiği görüntüleyebilirsiniz.
+          </p>
+        </div>
+      )}
     </div>
   );
 }
