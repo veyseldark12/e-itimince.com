@@ -72,9 +72,12 @@ create policy "profiles_select_teacher_own_class" on public.profiles
   );
 
 -- Öğretmen: sınıfındaki öğrencilerin class_id'ni güncelleyebilir
+-- USING: eski class_id null veya zaten öğretmenin sınıfında olabilir
+-- WITH CHECK: yeni class_id öğretmenin sınıfına ait olmalı
 drop policy if exists "profiles_update_teacher_own_class" on public.profiles;
 create policy "profiles_update_teacher_own_class" on public.profiles
   for update using (
+    class_id IS NULL OR
     exists (
       select 1 from public.classes c
       where c.id = class_id
@@ -93,6 +96,22 @@ create policy "profiles_update_teacher_own_class" on public.profiles
 drop policy if exists "classes_select_teacher_own" on public.classes;
 create policy "classes_select_teacher_own" on public.classes
   for select using (auth.uid() = teacher_id);
+
+-- Öğretmen: yeni sınıf oluşturabilir
+drop policy if exists "classes_insert_teacher_own" on public.classes;
+create policy "classes_insert_teacher_own" on public.classes
+  for insert with check (auth.uid() = teacher_id);
+
+-- Öğretmen: emaile göre herhangi bir öğrenci profilini arayabilir (sınıfa ekleme için)
+drop policy if exists "profiles_select_teacher_lookup" on public.profiles;
+create policy "profiles_select_teacher_lookup" on public.profiles
+  for select using (
+    role = 'student' AND
+    exists (
+      select 1 from public.classes c
+      where c.teacher_id = auth.uid()
+    )
+  );
 
 -- Öğretmen: sınıfındaki öğrencilerin test verilerini ve tercih listesini görüntüleyebilir
 drop policy if exists "student_data_select_teacher_own_class" on public.student_data;
